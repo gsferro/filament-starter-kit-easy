@@ -19177,16 +19177,16 @@
         },
         {
             "name": "happenv-com/filament-phpstan-macros",
-            "version": "v1.0.0",
+            "version": "v1.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/happenv-com/filament-phpstan-macros.git",
-                "reference": "a147e125345e4be19063987e2c0a5b0d7eaca67c"
+                "reference": "8af85a676beb32c7e38c1e5d4ba9bd8828329d3e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/happenv-com/filament-phpstan-macros/zipball/a147e125345e4be19063987e2c0a5b0d7eaca67c",
-                "reference": "a147e125345e4be19063987e2c0a5b0d7eaca67c",
+                "url": "https://api.github.com/repos/happenv-com/filament-phpstan-macros/zipball/8af85a676beb32c7e38c1e5d4ba9bd8828329d3e",
+                "reference": "8af85a676beb32c7e38c1e5d4ba9bd8828329d3e",
                 "shasum": ""
             },
             "require": {
@@ -19256,7 +19256,7 @@
                 "security": "https://github.com/happenv-com/filament-phpstan-macros/security/policy",
                 "source": "https://github.com/happenv-com/filament-phpstan-macros"
             },
-            "time": "2026-09-24T20:16:35+00:00"
+            "time": "2026-11-11T15:29:25+00:00"
         },
         {
             "name": "iamcal/sql-parser",
@@ -23012,11 +23012,11 @@
         },
         {
             "name": "phpstan/phpstan",
-            "version": "2.3.6",
+            "version": "2.3.7",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/00cedebb76cc82c1592414fa4f616cefdccda16f",
-                "reference": "00cedebb76cc82c1592414fa4f616cefdccda16f",
+                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/90c91c2498849ab8cc4e873864bbf1cb2bf6ea12",
+                "reference": "90c91c2498849ab8cc4e873864bbf1cb2bf6ea12",
                 "shasum": ""
             },
             "require": {
@@ -23072,7 +23072,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-15T19:58:26+00:00"
+            "time": "2026-11-19T10:31:11+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
