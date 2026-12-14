@@ -88,7 +88,7 @@
         "happenv-com/filament-phpstan-macros": "^1.0",
         "icanhazstring/composer-unused": "^0.9",
         "larastan/larastan": "^3.9",
-        "laravel-lang/common": "^6.8",
+        "laravel-lang/common": "^20.3",
         "laravel/boost": "^2.5",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
