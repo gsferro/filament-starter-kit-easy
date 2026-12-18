@@ -174,8 +174,18 @@ it('[CT-B03] nao acrescenta elemento sem landmark na tela publica', function (st
      * limpa o `region` e QUEBRA as outras duas, acusando a assinatura. A quarta
      * (`landmark-complementary-is-top-level`) entrou pelo <aside> aninhado no cartao; medido: nao
      * acusa. Medidas nas tres formas (<div>, <footer>, <aside>) — a tabela esta na regra R8.
+     *
+     * O AXE E CARREGADO AQUI. Ate o pest-plugin-browser 5.0 ele vinha no init script de toda
+     * pagina; a partir do 5.3 so o `assertNoAccessibilityIssues()` o injeta, e `axe.run` direto
+     * da `ReferenceError: axe is not defined`. Mesma fonte e mesmo guarda do `Page::injectAxe()`.
      */
-    $acusados = json_decode((string) visit($rota)->script(<<<'JS'
+    $pagina = visit($rota);
+
+    if ($pagina->script('typeof window.axe === "undefined"') === true) {
+        $pagina->script((string) file_get_contents(base_path('vendor/pestphp/pest-plugin-browser/resources/js/axe.min.js')));
+    }
+
+    $acusados = json_decode((string) $pagina->script(<<<'JS'
         (() => new Promise((resolve) => {
             const regras = ['region', 'landmark-no-duplicate-contentinfo', 'landmark-unique', 'landmark-complementary-is-top-level'];
             axe.run(document, { runOnly: { type: 'rule', values: regras } }).then((r) => {
