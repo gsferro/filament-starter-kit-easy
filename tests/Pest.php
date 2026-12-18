@@ -1963,16 +1963,17 @@ function saidaDoKitInfo(): string
  * vigente de propósito. `doesntExpectOutputToContain()` sobre a saída inteira reprova o comando
  * CORRETO.
  *
- * **2. `expectsOutputToContain()` casa no máximo UMA substring esperada por linha impressa.**
- * `PendingCommand::createABufferedOutputMock()` registra uma expectativa de Mockery por substring
- * (`vendor/laravel/framework/src/Illuminate/Testing/PendingCommand.php:615-622`), e o Mockery
- * satisfaz **uma** expectativa por chamada de `doWrite` — a primeira que casa. Duas substrings
- * esperadas na mesma linha deixam a segunda pendente, e `verifyExpectations()` (`:531-533`) falha
- * com `Output does not contain "..."` **mesmo com o texto na tela**. Foi assim que
+ * **2. Até o Laravel 13.44, `expectsOutputToContain()` casava no máximo UMA substring esperada por
+ * linha impressa.** O `PendingCommand` registrava uma expectativa de Mockery por substring, e o
+ * Mockery satisfazia **uma** expectativa por chamada de `doWrite` — a primeira que casava. Duas
+ * substrings esperadas na mesma linha deixavam a segunda pendente, e o teste falhava com
+ * `Output does not contain "..."` **mesmo com o texto na tela**. Foi assim que
  * `mail.mailers.smtp.password` + `valores não exibidos` (uma linha só) e `ligada` +
  * `Organizações` + `3 cadastrada` (idem) reprovaram sem defeito nenhum no comando.
  *
- * Empilhar `expectsOutputToContain()` continua valendo para substrings em linhas DIFERENTES.
+ * Desde o 13.46 o `FakeBufferedOutput` tira da lista toda substring que a linha contém
+ * (`vendor/laravel/framework/src/Illuminate/Testing/Console/FakeBufferedOutput.php:doWrite:64`), e
+ * esse motivo deixou de existir. O primeiro basta para manter o oráculo na linha.
  */
 function linhaDoKitInfo(string $saida, string $rotulo): string
 {
