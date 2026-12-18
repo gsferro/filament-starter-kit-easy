@@ -68,7 +68,7 @@ it('serve o botão de limpar cache com nome acessível no painel infra', functio
  * Um upgrade que renomeie a view ou o namespace derruba a sobreposição sem tocar em nada do
  * kit, e o `aria-label` sumiria. O caminho resolvido é a prova direta disso — o
  * `loadViewsFrom()` põe `resources/views/vendor/<namespace>` na frente do diretório do
- * pacote (`vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php:212-226`,
+ * pacote (`vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php:202-216`,
  * chamado em `vendor/spatie/laravel-package-tools/src/Concerns/PackageServiceProvider/ProcessViews.php:18`).
  */
 it('resolve a view do pacote para a cópia do kit', function (): void {

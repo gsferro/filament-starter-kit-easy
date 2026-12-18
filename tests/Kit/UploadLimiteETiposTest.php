@@ -30,7 +30,7 @@ use Symfony\Component\Finder\Finder;
  * ## Por que o SVG renomeado é provado por `Validator`, e não pela tela
  *
  * O `getMimeType()` de um arquivo falso do Laravel vem do NOME
- * (`vendor/laravel/framework/src/Illuminate/Http/Testing/File.php:132-135`:
+ * (`vendor/laravel/framework/src/Illuminate/Http/Testing/File.php:128-131`:
  * `$this->mimeTypeToReport ?: MimeType::from($this->name)`), enquanto em produção
  * o `TemporaryUploadedFile` do Livewire lê o DISCO temporário
  * (`vendor/livewire/livewire/src/Features/SupportFileUploads/TemporaryUploadedFile.php:63-90`).

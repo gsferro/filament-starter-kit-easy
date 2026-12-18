@@ -41,7 +41,7 @@ use Symfony\Component\HttpFoundation\Response;
  * ## Por que herdar em vez de reimplementar
  *
  * O `handle()` do Laravel tem 10 linhas e três sutilezas que uma cópia apressada perde
- * (`vendor/laravel/framework/src/Illuminate/Auth/Middleware/EnsureEmailIsVerified.php:31-42`):
+ * (`vendor/laravel/framework/src/Illuminate/Auth/Middleware/EnsureEmailIsVerified.php:30-41`):
  * quem NÃO implementa `MustVerifyEmail` passa, quem espera JSON recebe 403 em vez de um HTML de
  * redirecionamento — do que dependem as requisições AJAX do Livewire dentro do painel — e
  * `Redirect::guest()` guarda a URL pretendida, o que devolve a pessoa ao destino depois de
