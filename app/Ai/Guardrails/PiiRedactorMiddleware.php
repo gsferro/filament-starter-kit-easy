@@ -2,35 +2,33 @@
 
 namespace App\Ai\Guardrails;
 
-use Closure;
 use Illuminate\Support\Facades\Log;
-use Laravel\Ai\Prompts\AgentPrompt;
+use Laravel\Ai\Contracts\Agent;
 
 /**
  * Guardrail `pii_redactor` — 3ª camada: redige PII do prompt ANTES do provider. Nunca
  * bloqueia; apenas sanitiza e loga (o context do log jamais carrega o dado em claro).
  *
- * `AgentPrompt::revise()` devolve uma NOVA instância (o prompt é imutável no SDK), então o
- * retorno precisa ser reatribuído antes de seguir o pipeline.
+ * O texto devolvido é o que o `AgenteBase` repassa ao SDK, e por isso também o que a memória
+ * de conversa grava: a PII não chega nem ao provider nem a `agent_conversation_messages`.
  */
-final class PiiRedactorMiddleware
+final class PiiRedactorMiddleware implements GuardaDeEntrada
 {
+    use RepassaOPasso;
+
     public function __construct(private PiiRedactor $redactor) {}
 
-    public function handle(AgentPrompt $prompt, Closure $next): mixed
+    public function inspecionar(string $prompt, Agent $agente): string
     {
-        $original = $prompt->prompt;
-        $redigido = $this->redactor->redigir($original);
+        $redigido = $this->redactor->redigir($prompt);
 
-        if ($redigido !== $original) {
+        if ($redigido !== $prompt) {
             Log::channel('ai')->warning(
-                '[PiiRedactorMiddleware@handle] PII redigido no prompt | agente: '.$prompt->agent::class,
-                ['agente' => $prompt->agent::class, 'tipos' => $this->redactor->tiposDetectados($original)],
+                '[PiiRedactorMiddleware@inspecionar] PII redigido no prompt | agente: '.$agente::class,
+                ['agente' => $agente::class, 'tipos' => $this->redactor->tiposDetectados($prompt)],
             );
-
-            $prompt = $prompt->revise($redigido);
         }
 
-        return $next($prompt);
+        return $redigido;
     }
 }

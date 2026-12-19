@@ -5,13 +5,18 @@ namespace App\Ai\Middleware;
 use App\Ai\Agents\AgenteBase;
 use Closure;
 use Illuminate\Support\Facades\Log;
-use Laravel\Ai\Prompts\AgentPrompt;
+use Laravel\Ai\Gateway\StepResponse;
+use Laravel\Ai\PendingStep;
 use Throwable;
 
 /**
- * Auditoria de execução de agentes no canal de log `ai`. Vai por ÚLTIMO no pipeline
- * (`middleware()` do agente devolve `[...guardrails, AiAuditMiddleware]`), então o prompt
- * que chega aqui já passou pelo redator de PII.
+ * Auditoria de execução de agentes no canal de log `ai`. Vai por ÚLTIMO na lista de
+ * `middleware()` do agente (`[...guardrails, AiAuditMiddleware]`), e a mensagem que chega ao
+ * provider já passou pelas guardas de entrada — o redator de PII incluído.
+ *
+ * Desde o laravel/ai 1.0 o middleware embrulha cada PASSO de geração, não a execução: uma
+ * execução que chama ferramenta registra um par iniciado/concluído por passo, com o número do
+ * passo, os tokens e a latência daquele passo.
  *
  * O TEXTO do prompt nunca é logado em claro: só metadados (tamanho, tokens, latência,
  * provider/modelo). Se o seu projeto precisar do conteúdo para depuração, ligue-o num canal
@@ -22,47 +27,47 @@ use Throwable;
  */
 final class AiAuditMiddleware
 {
-    public function handle(AgentPrompt $prompt, Closure $next): mixed
+    public function __construct(private object $agente) {}
+
+    public function handle(PendingStep $passo, Closure $next): mixed
     {
-        $agente = $prompt->agent;
+        $agente = $this->agente;
         $slug   = $agente instanceof AgenteBase ? $agente->slug() : $agente::class;
-        $base   = $this->contextoBase($agente, $slug);
+        $base   = [...$this->contextoBase($agente, $slug), 'passo' => $passo->number];
 
         Log::channel('ai')->debug(
-            "[AiAuditMiddleware@handle] Execução de agente iniciada | agente: {$slug}",
-            [...$base, 'tamanho_prompt' => mb_strlen($prompt->prompt)],
+            "[AiAuditMiddleware@handle] Passo de agente iniciado | agente: {$slug} - passo: {$passo->number}",
+            [...$base, 'mensagens' => count($passo->messages)],
         );
 
         $inicio = microtime(true);
 
         try {
-            $resposta = $next($prompt);
+            $resultado = $next($passo);
         } catch (Throwable $e) {
             Log::channel('ai')->error(
-                "[AiAuditMiddleware@handle] Falha na execução do agente | agente: {$slug}",
+                "[AiAuditMiddleware@handle] Falha no passo do agente | agente: {$slug} - passo: {$passo->number}",
                 [...$base, 'exception' => $e->getMessage()],
             );
 
             throw $e;
         }
 
-        $latenciaMs = (int) round((microtime(true) - $inicio) * 1000);
+        return $resultado->then(function (StepResponse $resposta) use ($base, $slug, $passo, $inicio): void {
+            $latenciaMs = (int) round((microtime(true) - $inicio) * 1000);
 
-        Log::channel('ai')->info(
-            "[AiAuditMiddleware@handle] Execução de agente concluída | agente: {$slug} - latencia_ms: {$latenciaMs}",
-            [
-                ...$base,
-                // `?? null` interno: em stream o retorno é StreamableAgentResponse, que NÃO
-                // tem $toolCalls (laravel/ai 0.10) — acesso direto viraria ErrorException.
-                'tools_chamadas'   => ($resposta->toolCalls ?? null)?->map(fn ($call) => $call->name)->all() ?? [],
-                'tokens_prompt'    => $resposta->usage->promptTokens ?? null,
-                'tokens_resposta'  => $resposta->usage->completionTokens ?? null,
-                'tamanho_resposta' => isset($resposta->text) ? mb_strlen((string) $resposta->text) : null,
-                'latencia_ms'      => $latenciaMs,
-            ],
-        );
-
-        return $resposta;
+            Log::channel('ai')->info(
+                "[AiAuditMiddleware@handle] Passo de agente concluído | agente: {$slug} - passo: {$passo->number} - latencia_ms: {$latenciaMs}",
+                [
+                    ...$base,
+                    'tools_chamadas'   => array_map(fn ($call): string => $call->name, $resposta->toolCalls),
+                    'tokens_entrada'   => $resposta->usage->inputTokens,
+                    'tokens_saida'     => $resposta->usage->outputTokens,
+                    'tamanho_resposta' => mb_strlen($resposta->text),
+                    'latencia_ms'      => $latenciaMs,
+                ],
+            );
+        });
     }
 
     /**

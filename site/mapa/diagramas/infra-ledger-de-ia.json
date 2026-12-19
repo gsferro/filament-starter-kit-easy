@@ -198,7 +198,7 @@
         },
         {
           "arquivo": "app/Ai/Agents/AgenteBase.php",
-          "trecho": "use Promptable;",
+          "trecho": "use Promptable {",
           "label": "AgenteBase"
         }
       ]

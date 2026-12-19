@@ -174,34 +174,35 @@ Onde a rota tem `{org}`, é o modo multi-tenant — sem ele, o caminho é `/app`
 
 O widget entra em duas fases: `enviar()` valida a pergunta (até 2000 caracteres,
 `app/Livewire/AssistenteChatWidget.php:Validate:47`) e guarda como pendente; `responder()` streama
-pelo agente. O SDK envolve o pipeline com `RememberConversation` **antes** de `middleware()` rodar,
-porque `Assistente` usa `RemembersConversations`
-(`vendor/laravel/ai/src/Providers/Concerns/GeneratesText.php:RemembersConversations:148`); dentro
-dele, a ordem é a do catálogo `agentes_ia.guardrails`, resolvida por `GuardrailRegistry::MAPA`
-(`app/Ai/Guardrails/GuardrailRegistry.php:MAPA:23-27`) e semeada por
+pelo agente. A ordem é a do catálogo `agentes_ia.guardrails`, resolvida por `GuardrailRegistry::MAPA`
+(`app/Ai/Guardrails/GuardrailRegistry.php:MAPA:27-31`) e semeada por
 `database/seeders/AssistenteSeeder.php:guardrails:39`, com `BudgetGuardMiddleware` primeiro
-(`app/Ai/Agents/AgenteBase.php:middleware:66`) e `AiAuditMiddleware` por último
-(`app/Ai/Agents/Assistente.php:middleware:61`).
+(`app/Ai/Agents/AgenteBase.php:middleware:76`) e `AiAuditMiddleware` por último
+(`app/Ai/Agents/Assistente.php:middleware:61`). As guardas que julgam a mensagem (orçamento, regex,
+classificador e redator de PII) rodam no `AgenteBase::stream()`, **antes** de o SDK receber o pedido
+(`app/Ai/Agents/AgenteBase.php:guardarEntrada:126`): o `RememberConversation` que o SDK põe por fora do
+pipeline (`vendor/laravel/ai/src/Providers/Concerns/GeneratesText.php:RememberConversation::appliesTo:162`)
+grava a mensagem antes do middleware do agente e grava também o turno que falha, então ele só vê a
+mensagem já aprovada e redigida. O filtro de saída e a auditoria rodam a cada passo de geração.
 
 ```mermaid
 sequenceDiagram
 %% DG-11
 accTitle: Sequência do assistente de IA
-accDescr: RememberConversation envolve o pipeline; o orçamento e os quatro guardrails do catálogo rodam na ordem real antes do provider; o filtro de saída age na resposta, sem impedir o streaming; só o pedido que chega ao provider vira linha em ai_runs.
+accDescr: o orçamento e as guardas de entrada do catálogo rodam na ordem real antes do SDK, e RememberConversation só grava a mensagem aprovada e redigida; o filtro de saída age na resposta, sem impedir o streaming; só o pedido que chega ao provider vira linha em ai_runs.
   participant usuario as Usuário
   participant widget as AssistenteChatWidget (KIT_AGENTES_IA)
-  participant remember as RememberConversation (vendor)
   participant budget as BudgetGuardMiddleware
   participant prompt_injection as PromptInjectionGuardMiddleware
   participant prompt_guard_local as GarantirPromptSeguroMiddleware (classificador)
   participant pii_redactor as PiiRedactorMiddleware
+  participant remember as RememberConversation (vendor)
   participant auditoria as AiAuditMiddleware
   participant provider as Provider de IA
   participant filtro_saida as FiltroSaidaSensivelMiddleware
   participant ledger as RegistrarAiRun -> ai_runs
   usuario->>widget: pergunta (enviar(), até 2000 caracteres)
-  widget->>remember: responder() (stream)
-  remember->>budget: prompt
+  widget->>budget: responder() (stream, AgenteBase::stream())
   alt orçamento do mês esgotado
     budget-->>widget: BudgetExceededException
   else dentro do orçamento
@@ -215,12 +216,14 @@ accDescr: RememberConversation envolve o pipeline; o orçamento e os quatro guar
         prompt_guard_local-->>widget: PromptInjecaoBloqueadaException
       else seguro, ou classificador indisponível (fail-open)
         prompt_guard_local->>pii_redactor: prompt
-        pii_redactor->>auditoria: prompt redigido (nunca bloqueia)
-        auditoria->>provider: prompt (log, por último)
-        provider->>filtro_saida: resposta (stream)
+        pii_redactor->>remember: prompt redigido (nunca bloqueia)
+        note right of remember: grava a mensagem já redigida - recusa acima não grava nada
+        remember->>auditoria: prompt redigido
+        auditoria->>provider: cada passo de geração (log, por último)
+        provider->>filtro_saida: resposta do passo (stream)
         note right of filtro_saida: detecta mas NÃO impede o streaming - os deltas já saíram
         filtro_saida->>remember: resposta (redigida se detectada)
-        remember->>widget: título + mensagem original + resposta já redigida
+        remember->>widget: título + mensagem redigida + resposta já redigida
         widget->>ledger: AgentStreamed
         note right of ledger: normalmente 2 linhas por turno (guarda-prompt + assistente) - 1 quando o classificador falha (fail-open)
       end
@@ -231,7 +234,7 @@ accDescr: RememberConversation envolve o pipeline; o orçamento e os quatro guar
 O ledger nasce de um listener de evento, nunca de uma chamada direta:
 `Event::listen([AgentPrompted::class, AgentStreamed::class], RegistrarAiRun::class)`
 (`app/Providers/KitServiceProvider.php:AgentStreamed:524`), e `RegistrarAiRun::handle()` grava em
-`ai_runs` com `status: 'ok'` (`app/Ai/Listeners/RegistrarAiRun.php:AiRun::create:44`) — pedido
+`ai_runs` com `status: 'ok'` (`app/Ai/Listeners/RegistrarAiRun.php:AiRun::create:47`) — pedido
 bloqueado por qualquer camada acima **não** chega a esta linha. O widget existe nos painéis que a tela de
 configurações escolher, montado por um render hook global
 (`app/Providers/Concerns/ConfiguraFilamentGlobal.php:configuraChatDoAssistente:184`) decidido por

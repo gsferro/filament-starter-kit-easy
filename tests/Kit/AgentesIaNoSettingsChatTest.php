@@ -385,8 +385,7 @@ it('[CT-26] o /app sai da lista e volta, e a Ana retoma a conversa com as mensag
             'role'             => $papel,
             'content'          => $texto,
             'attachments'      => '[]',
-            'tool_calls'       => '[]',
-            'tool_results'     => '[]',
+            'steps'            => '[]',
             'usage'            => '[]',
             'meta'             => '[]',
         ]);

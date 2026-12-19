@@ -79,6 +79,8 @@ return [
             'store'                => env('AZURE_OPENAI_STORE', true),
         ],
 
+        // Desde o laravel/ai 1.0 o SDK da AWS não vem junto: usar este provider pede
+        // `composer require aws/aws-sdk-php` no projeto.
         'bedrock' => [
             'driver'                          => 'bedrock',
             'region'                          => env('AWS_BEDROCK_REGION', 'us-east-1'),

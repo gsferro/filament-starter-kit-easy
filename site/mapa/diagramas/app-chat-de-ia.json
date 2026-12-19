@@ -108,7 +108,7 @@
         },
         {
           "arquivo": "app/Ai/Agents/Assistente.php",
-          "trecho": "return [...parent::middleware(), new AiAuditMiddleware];",
+          "trecho": "return [...parent::middleware(), new AiAuditMiddleware($this)];",
           "label": "Assistente@middleware"
         }
       ]
@@ -311,7 +311,7 @@
       },
       "prova": {
         "arquivo": "app/Ai/Agents/AgenteBase.php",
-        "trecho": "return [new BudgetGuardMiddleware, ...GuardrailRegistry::resolver($guardrails)];"
+        "trecho": "return [new BudgetGuardMiddleware, ...GuardrailRegistry::resolver($guardrails, $this)];"
       }
     },
     {
@@ -330,7 +330,7 @@
       },
       "prova": {
         "arquivo": "app/Ai/Middleware/BudgetGuardMiddleware.php",
-        "trecho": "return $next($prompt);"
+        "trecho": "return $prompt;"
       }
     },
     {
@@ -349,7 +349,7 @@
       },
       "prova": {
         "arquivo": "app/Ai/Guardrails/GarantirPromptSeguroMiddleware.php",
-        "trecho": "$resposta = (new GuardaPrompt)->prompt($prompt->prompt);"
+        "trecho": "$resposta = (new GuardaPrompt)->prompt($prompt);"
       }
     },
     {
@@ -441,7 +441,7 @@
       },
       "prova": {
         "arquivo": "app/Ai/Guardrails/PiiRedactorMiddleware.php",
-        "trecho": "$prompt = $prompt->revise($redigido);"
+        "trecho": "return $redigido;"
       }
     },
     {

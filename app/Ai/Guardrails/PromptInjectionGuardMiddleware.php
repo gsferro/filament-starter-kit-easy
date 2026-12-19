@@ -3,10 +3,9 @@
 namespace App\Ai\Guardrails;
 
 use App\Ai\Exceptions\PromptInjecaoBloqueadaException;
-use Closure;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Laravel\Ai\Prompts\AgentPrompt;
+use Laravel\Ai\Contracts\Agent;
 
 /**
  * Guardrail `prompt_injection` — 1ª camada: detecta prompt injection no texto do usuário e
@@ -19,8 +18,10 @@ use Laravel\Ai\Prompts\AgentPrompt;
  * O log `warning` (com `acao` e `trecho_mascarado`) é o insumo estável para quem quiser
  * plugar registro de incidentes depois.
  */
-final class PromptInjectionGuardMiddleware
+final class PromptInjectionGuardMiddleware implements GuardaDeEntrada
 {
+    use RepassaOPasso;
+
     /**
      * Padrões aplicados à mensagem escrita pelo USUÁRIO. Numa mensagem curta redigida por
      * pessoa não há leitura legítima para nenhum destes.
@@ -66,15 +67,15 @@ final class PromptInjectionGuardMiddleware
         '/<\|im_(start|end)\|>/iu',
     ];
 
-    public function handle(AgentPrompt $prompt, Closure $next): mixed
+    public function inspecionar(string $prompt, Agent $agente): string
     {
-        $casados = $this->casar($prompt->prompt);
+        $casados = $this->casar($prompt);
 
         if ($casados !== []) {
             Log::channel('ai')->warning(
-                '[PromptInjectionGuardMiddleware@handle] Prompt injection bloqueada | agente: '.$prompt->agent::class,
+                '[PromptInjectionGuardMiddleware@inspecionar] Prompt injection bloqueada | agente: '.$agente::class,
                 [
-                    'agente' => $prompt->agent::class,
+                    'agente' => $agente::class,
                     'acao'   => 'block',
                     // Só o trecho que casou, truncado — nunca a mensagem inteira em claro.
                     'trecho_mascarado' => Str::limit($casados[0], 80),
@@ -84,7 +85,7 @@ final class PromptInjectionGuardMiddleware
             throw new PromptInjecaoBloqueadaException(PromptInjecaoBloqueadaException::MENSAGEM);
         }
 
-        return $next($prompt);
+        return $prompt;
     }
 
     /**

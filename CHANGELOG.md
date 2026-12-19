@@ -5,6 +5,40 @@ versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Segurança
+
+- `composer audit` zerado: `laravel/ai` 0.10 → 1.6 (advisory PKSA-q4kk-fdbg-szk2, download de anexo remoto sem
+  limite de tamanho), `fomvasss/laravel-ai-tasks` 3.24 → 3.41 (o `TenantResolver` não confia mais no cabeçalho
+  de tenant por padrão) e `composer update` dos demais pacotes com aviso. Os seis pacotes abandonados da era
+  laravel-lang 6 continuam listados (`--abandoned=report`), sem vulnerabilidade.
+- O CI roda `composer audit --locked --abandoned=report` e falha com advisory novo.
+
+### Alterado
+
+- Guardrails dos agentes portados para o laravel/ai 1.x, onde o middleware do agente roda a cada passo de geração
+  e a memória de conversa grava a mensagem ANTES dele (e grava também o turno que falha). As guardas que julgam a
+  mensagem — orçamento, regex de prompt injection, classificador local e redator de PII — implementam
+  `App\Ai\Guardrails\GuardaDeEntrada` e rodam em `AgenteBase::prompt()`/`stream()`, antes do SDK: a PII crua e a
+  mensagem recusada não chegam ao provider nem a `agent_conversation_messages`. O filtro de saída e o
+  `AiAuditMiddleware` rodam a cada passo; o log de auditoria passa a ter um par iniciado/concluído por passo, com
+  `passo`, `tokens_entrada` e `tokens_saida`.
+- `ai_runs.tokens_in` grava só a entrada não cacheada, como o próprio ai-tasks (o `inputTokens` do 1.x inclui o
+  cache), e o custo usa a tarifa do modelo.
+- Comentários e citações de vendor atualizados para o Filament 5.12, o filament-lockscreen 3.6 e o Laravel 13.48.
+
+### Atualizando
+
+- **Rode `php artisan migrate`**: `upgrade_agent_conversation_messages_to_steps` (o backfill do guia oficial do
+  laravel/ai 1.0: `tool_calls`/`tool_results` viram `steps`, `approval_state` vira `status`; aprovação de
+  ferramenta pendente de antes da migração se perde) e `add_cost_rates_to_ai_runs_table`. A
+  `add_user_id_to_ai_runs_table` do ai-tasks fica de fora de propósito: o `ai_runs` guarda o identificador solto
+  (RD-06), e o pacote trata a coluna como opcional.
+- Provider Bedrock: o SDK da AWS saiu das dependências do laravel/ai; quem usa roda
+  `composer require aws/aws-sdk-php`.
+- Guardrail próprio: o que julga a mensagem implementa `GuardaDeEntrada` (`inspecionar()`) e usa `RepassaOPasso`;
+  o que age na resposta recebe `handle(PendingStep $passo, Closure $next)`. Middleware no formato
+  `handle(AgentPrompt $prompt, Closure $next)` quebra com `TypeError` no 1.x.
+
 ## [0.57.0] - 2026-11-26
 
 **Mapa interativo do kit** e **catálogo único de features**. Cada painel, sem e com o tenant ativo, e os
