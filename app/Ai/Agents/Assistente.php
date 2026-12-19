@@ -60,7 +60,7 @@ final class Assistente extends AgenteBase implements Conversational, HasTools
      */
     public function middleware(): array
     {
-        return [...parent::middleware(), new AiAuditMiddleware];
+        return [...parent::middleware(), new AiAuditMiddleware($this)];
     }
 
     /**

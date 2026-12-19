@@ -64,7 +64,7 @@ it('troca de painel no tab vertical de permissoes', function (): void {
  * `?search=panel_user` deixa uma linha só na tabela, e é o que torna o clique determinístico:
  * "Ver usuários" aparece uma vez por linha, e sem o filtro o clique cairia numa linha
  * arbitrária. O parâmetro é o `#[Url(as: 'search')]` de
- * `vendor/filament/filament/src/Resources/Pages/ListRecords.php:48-49`.
+ * `vendor/filament/filament/src/Resources/Pages/ListRecords.php:52-53`.
  *
  * O oráculo é o nome e o e-mail da pessoa criada no arranjo — dado que não existe em nenhum
  * outro lugar desta tela, então só passa se o painel lateral abriu E carregou a lista.

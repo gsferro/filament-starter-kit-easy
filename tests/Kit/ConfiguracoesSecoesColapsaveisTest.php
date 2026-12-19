@@ -153,9 +153,9 @@ it('[CT-06] dá chave própria e conteúdo adiado a cada aba', function (): void
 
 it('[CT-07] renderiza um marcador ocupado por aba e nenhum campo inicialmente', function (): void {
     $componente = Livewire::test(ConfiguracoesDoKit::class);
-    expect($componente->get('loadedDeferredSchemas'))->toBe([]);
+    expect($componente->get('loadedLazySchemas'))->toBe([]);
     $html = $componente->html();
-    expect(substr_count($html, 'fi-sc-loading'))->toBe(7);
+    expect(preg_match_all('/\bfi-sc-loading(?![\w-])/', $html))->toBe(7);
     expect(substr_count($html, 'aria-busy="true"'))->toBe(7);
     foreach (componentesConfiguracoesL1($componente, Field::class) as $campo) {
         $this->assertStringNotContainsString('id="'.$campo->getId().'"', $html);
@@ -167,7 +167,7 @@ it('[CT-07] renderiza um marcador ocupado por aba e nenhum campo inicialmente', 
 
 it('[CT-08] carrega somente os campos da aba pedida', function (string $aba, string $ancora): void {
     $componente = Livewire::test(ConfiguracoesDoKit::class);
-    expect($componente->get('loadedDeferredSchemas'))->toBe([]);
+    expect($componente->get('loadedLazySchemas'))->toBe([]);
 
     carregarAba($componente, $aba);
 
@@ -192,7 +192,7 @@ it('[CT-09] carrega a aba com erro de mínimo sem gravar a edição válida', fu
     gravarConfiguracao('nome_da_aplicacao', 'Antes');
     gravarConfiguracao('paginacao_padrao', 25);
     $componente = Livewire::test(ConfiguracoesDoKit::class);
-    expect($componente->get('loadedDeferredSchemas'))->toBe([]);
+    expect($componente->get('loadedLazySchemas'))->toBe([]);
 
     $componente->fillForm(['nome_da_aplicacao' => 'Depois', 'paginacao_padrao' => 0])->call('save')->assertHasFormErrors(['paginacao_padrao' => 'min']);
 
@@ -229,7 +229,7 @@ it('[CT-10] grava em aba nunca carregada e preserva todas as demais configuraç�
         gravarSegredosL1();
         $antes      = app(SettingsDoKit::class)->toArray();
         $componente = Livewire::test(ConfiguracoesDoKit::class);
-        expect($componente->get('loadedDeferredSchemas'))->toBe([]);
+        expect($componente->get('loadedLazySchemas'))->toBe([]);
 
         $componente->fillForm(['login_rodape' => 'Recado novo'])->call('save')->assertHasNoFormErrors();
 
@@ -239,7 +239,7 @@ it('[CT-10] grava em aba nunca carregada e preserva todas as demais configuraç�
         foreach (segredosConfiguracoesL1() as $campo => $segredo) {
             expect(app(SettingsDoKit::class)->{$campo})->toBe($segredo);
         }
-        expect($componente->get('loadedDeferredSchemas'))->toBe([]);
+        expect($componente->get('loadedLazySchemas'))->toBe([]);
         expect($componente->html())->toContain('fi-sc-loading', 'form.configuracoes.login');
         $this->assertStringNotContainsString(idDoCampoL1($componente, 'login_rodape'), $componente->html());
     } finally {
@@ -255,7 +255,7 @@ it('[CT-11] grava o servidor SMTP numa aba nunca carregada', function (): void {
     gravarConfiguracao('mail_mailer', 'smtp');
     gravarConfiguracao('mail_host', 'smtp.antigo.test');
     $componente = Livewire::test(ConfiguracoesDoKit::class);
-    expect($componente->get('loadedDeferredSchemas'))->toBe([]);
+    expect($componente->get('loadedLazySchemas'))->toBe([]);
 
     $componente->fillForm(['mail_host' => 'smtp.novo.test'])->call('save')->assertHasNoFormErrors();
 
@@ -277,15 +277,15 @@ it('[CT-12] grava client_id da seção Google que nasce colapsada', function ():
 it('[CT-13] aceita somente chave de aba adiada válida no pedido de carga', function (mixed $argumento, bool $valido, bool $erroTipo): void {
     gravarConfiguracao('nome_da_aplicacao', 'Antes');
     $componente = Livewire::test(ConfiguracoesDoKit::class);
-    expect($componente->get('loadedDeferredSchemas'))->toBe([]);
+    expect($componente->get('loadedLazySchemas'))->toBe([]);
 
     if ($erroTipo) {
-        expect(fn () => $componente->call('loadDeferredSchema', $argumento))->toThrow(TypeError::class);
+        expect(fn () => $componente->call('loadLazySchema', $argumento))->toThrow(TypeError::class);
     } else {
-        $componente->call('loadDeferredSchema', $argumento);
+        $componente->call('loadLazySchema', $argumento);
     }
 
-    expect($componente->get('loadedDeferredSchemas'))->toBe($valido ? ['form.configuracoes.tabelas' => true] : []);
+    expect($componente->get('loadedLazySchemas'))->toBe($valido ? ['form.configuracoes.tabelas' => true] : []);
     if ($valido) {
         expect(htmlDaCargaL1($componente, 'tabelas'))->toContain(idDoCampoL1($componente, 'paginacao_padrao'));
     }
@@ -300,11 +300,11 @@ it('[CT-13] aceita somente chave de aba adiada válida no pedido de carga', func
 it('[CT-14] recusa escrever nas abas carregadas sem marcar aba, gravar ou avisar', function (mixed $valor): void {
     gravarConfiguracao('nome_da_aplicacao', 'Antes');
     $componente = Livewire::test(ConfiguracoesDoKit::class)->fillForm(['nome_da_aplicacao' => 'Editado']);
-    expect($componente->get('loadedDeferredSchemas'))->toBe([]);
+    expect($componente->get('loadedLazySchemas'))->toBe([]);
 
-    expect(fn () => $componente->set('loadedDeferredSchemas', $valor))->toThrow(CannotUpdateLockedPropertyException::class);
+    expect(fn () => $componente->set('loadedLazySchemas', $valor))->toThrow(CannotUpdateLockedPropertyException::class);
 
-    expect($componente->get('loadedDeferredSchemas'))->toBe([]);
+    expect($componente->get('loadedLazySchemas'))->toBe([]);
     expect(configuracaoGravada('nome_da_aplicacao'))->toBe('Antes');
     Notification::assertNotNotified();
 })->with([
@@ -352,7 +352,7 @@ it('[CT-17] valida pontuação da seção colapsável anti-robô e traz Login se
     $componente = Livewire::test(ConfiguracoesDoKit::class);
     expect(secaoDoCampoL1($componente, $campo)->getHeading())->toBe('Proteção anti-robô');
     expect(secaoDoCampoL1($componente, $campo)->isCollapsible())->toBeTrue();
-    expect($componente->get('loadedDeferredSchemas'))->toBe([]);
+    expect($componente->get('loadedLazySchemas'))->toBe([]);
 
     $componente->fillForm(['nome_da_aplicacao' => 'Depois'])->call('save')->assertHasFormErrors([$campo]);
 
@@ -382,7 +382,7 @@ it('[CT-20] repetir carga mantém só Tabelas carregada e preserva a edição pe
 
     carregarAba($componente, 'tabelas');
 
-    expect($componente->get('loadedDeferredSchemas'))->toBe(['form.configuracoes.tabelas' => true]);
+    expect($componente->get('loadedLazySchemas'))->toBe(['form.configuracoes.tabelas' => true]);
     $componente->assertSchemaStateSet(['paginacao_padrao' => 30]);
     expect(configuracaoGravada('nome_da_aplicacao'))->toBe('Antes');
 })->group('kit');

@@ -18,7 +18,7 @@ use Filament\Facades\Filament;
  * A segunda asserção é a discriminante. Com `->tenant()` registrado, as rotas do painel viram
  * `/app/{tenant}/…` — mas `Panel::getUrl()` sem usuário autenticado cai no
  * `return url($this->getPath())` de
- * `vendor/filament/filament/src/Panel/Concerns/HasRoutes.php:196`, porque o ramo de domínio de
+ * `vendor/filament/filament/src/Panel/Concerns/HasRoutes.php:213`, porque o ramo de domínio de
  * tenant exige tenant, o ramo da rota `home` exige `(! $hasTenancy) || $tenant`, e o ramo de
  * prefixo exige tenant também. Uma implementação que resolvesse o tenant mais cedo produziria
  * `/app/{slug}` — ou uma exceção, se não houvesse tenant para resolver.

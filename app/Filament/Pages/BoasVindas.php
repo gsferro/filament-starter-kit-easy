@@ -30,7 +30,7 @@ use Illuminate\Contracts\View\View;
  * Mesmo assim ela é uma `Filament\Pages\Page`, e a rota carrega o middleware `panel:app`. Esse
  * middleware é o que faz o requisito "herdar o css e o darkmode já implementados" acontecer sem uma
  * linha de CSS nova: `SetUpPanel` chama `Filament::bootCurrentPanel()`, `Panel::boot()` registra a
- * paleta do projeto (`FilamentColor::register`, `vendor/filament/filament/src/Panel.php:95`) e o
+ * paleta do projeto (`FilamentColor::register`, `vendor/filament/filament/src/Panel.php:93`) e o
  * `layout.base` do painel emite a folha do Filament, as fontes e o script de tema
  * (`vendor/filament/filament/resources/views/components/layout/base.blade.php:67-124`).
  *

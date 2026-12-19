@@ -489,10 +489,10 @@ it('substitui o client_secret guardado quando o campo e preenchido', function (P
 | R11 — o interruptor abre os campos daquele provedor, e só dele
 |--------------------------------------------------------------------------
 | Camada de componente, com `assertSchemaComponentVisible` / `...Hidden` /
-| `...Exists`: `assertFormFieldVisible` e `assertFormFieldHidden` estão
-| `@deprecated` no Filament instalado (`vendor/filament/forms/.stubs.php:35,40`)
-| e continuam funcionando sem avisar — caso escrito com eles passa hoje e quebra
-| no upgrade.
+| `...Exists`: `assertFormFieldVisible` e `assertFormFieldHidden` estiveram
+| `@deprecated` até o Filament 5.10, e o 5.12 os devolveu sem a marca
+| (`vendor/filament/forms/.stubs.php:50,57`) — a família `assertSchemaComponent*`
+| é a que nunca mudou de status.
 |
 | O que estes casos NÃO provam é que o `->live()` existe: aqui `fillForm()` muda
 | o estado e a asserção seguinte reavalia o schema, então eles ficam verdes com o

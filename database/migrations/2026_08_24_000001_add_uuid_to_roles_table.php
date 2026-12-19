@@ -76,7 +76,7 @@ return new class extends Migration
      * `forgetCachedPermissions()` e não o `app('cache')->store(...)->forget(...)` que a
      * migration do spatie usa (`create_permission_tables.php:117-119`): o helper resolve a
      * store sozinho E limpa o índice de wildcard
-     * (`vendor/spatie/laravel-permission/src/PermissionRegistrar.php:136-142`), que a versão
+     * (`vendor/spatie/laravel-permission/src/PermissionRegistrar.php:152-160`), que a versão
      * manual deixa para trás.
      */
     private function esquecerCacheDePermissoes(): void

@@ -27,7 +27,7 @@ use Livewire\Livewire;
  *
  * As duas Actions nativas do relation manager entram no escopo por uma razão que o vendor documenta:
  *
- * > `vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php:348-353`
+ * > `vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php:385-391`
  * > *"Security: `AssociateAction`, `AttachAction`, `DetachAction`, and `DissociateAction` only check
  * > `isReadOnly()` — they do not check specific policy methods."*
  *

@@ -28,7 +28,7 @@ trait CabecalhoDeUsuario
      *
      * O AVATAR é `getFilamentAvatarUrl()`, nunca o provider de avatar do painel. O provider do kit
      * (`App\Support\AvatarDeIniciais`) devolve `data:image/svg+xml;base64,…`, e
-     * `Header::getAvatarUrl()` (`vendor/mortalkiller/filament-page-header/src/Components/Header.php:174-177`)
+     * `Header::getAvatarUrl()` (`vendor/mortalkiller/filament-page-header/src/Components/Header.php:185-188`)
      * recusa todo esquema fora de `http`/`https` devolvendo `null` — SEM erro. O bloco de
      * identidade simplesmente sumiria, com a suíte verde. `getFilamentAvatarUrl()` devolve
      * `http://…/storage/…` quando há foto, e `null` quando não há; nesse caso o slot cai nas
@@ -37,7 +37,7 @@ trait CabecalhoDeUsuario
      *
      * O HEADING é explícito e é só o nome. Herdado, ele viria de `getTitle()`, que em página de
      * registro é "Editar {nome}" / "Visualizar {nome}"
-     * (`vendor/filament/filament/src/Resources/Pages/EditRecord.php:getTitle:307-316`) — bom para
+     * (`vendor/filament/filament/src/Resources/Pages/EditRecord.php:getTitle:375-384`) — bom para
      * a aba do navegador, redundante num cabeçalho que já tem avatar e ações do lado. O pacote não
      * mexe no título da aba, então os dois convivem.
      *

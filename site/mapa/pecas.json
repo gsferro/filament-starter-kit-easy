@@ -164,6 +164,26 @@
     ]
   },
   {
+    "id": "App\\Ai\\Guardrails\\GuardaDeEntrada",
+    "nome": "GuardaDeEntrada",
+    "tipo": "servico",
+    "paineis": [],
+    "registrada": [
+      "sem",
+      "com"
+    ],
+    "origem": "proprio",
+    "features": [
+      "F-54"
+    ],
+    "evidencia": [
+      {
+        "arquivo": "app/Ai/Guardrails/GuardaDeEntrada.php",
+        "trecho": "interface GuardaDeEntrada"
+      }
+    ]
+  },
+  {
     "id": "App\\Ai\\Guardrails\\GuardrailRegistry",
     "nome": "GuardrailRegistry",
     "tipo": "servico",
@@ -220,6 +240,26 @@
       {
         "arquivo": "app/Ai/Guardrails/PiiRedactorMiddleware.php",
         "trecho": "final class PiiRedactorMiddleware"
+      }
+    ]
+  },
+  {
+    "id": "App\\Ai\\Guardrails\\RepassaOPasso",
+    "nome": "RepassaOPasso",
+    "tipo": "servico",
+    "paineis": [],
+    "registrada": [
+      "sem",
+      "com"
+    ],
+    "origem": "proprio",
+    "features": [
+      "F-54"
+    ],
+    "evidencia": [
+      {
+        "arquivo": "app/Ai/Guardrails/RepassaOPasso.php",
+        "trecho": "trait RepassaOPasso"
       }
     ]
   },

@@ -39,6 +39,11 @@ jobs:
       - name: Instalar dependências
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      # GATE: advisory publicado contra uma versão do composer.lock reprova o job. Pacote
+      # abandonado só aparece no relatório (`--abandoned=report`): abandono não é vulnerabilidade.
+      - name: Auditoria de segurança (composer audit)
+        run: composer audit --locked --abandoned=report
+
       - name: Preparar ambiente
         run: |
           cp .env.example .env

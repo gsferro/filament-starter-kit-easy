@@ -45,7 +45,7 @@ use Illuminate\Contracts\Auth\Access\Authorizable;
  * `parent::canAccess()` quando a chave não resolve ou quando não há usuário. A chave só não
  * resolve quando o painel corrente não é o da Page — o que em request real não acontece (o
  * middleware `SetUpPanel` fixa o painel antes de qualquer Page ser tocada) e em teste de
- * componente se arranja com `noPainelDoShield()` (`tests/Pest.php:649`).
+ * componente se arranja com `noPainelDoShield()` (`tests/Pest.php:651`).
  *
  * Inverter para fail-closed daria ao kit DUAS semânticas para a mesma pergunta — a trait falhando
  * aberta e o helper falhando fechado — e nenhuma delas seria lembrada na hora de depurar. Ver

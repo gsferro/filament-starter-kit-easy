@@ -313,8 +313,15 @@ devolve o que havia; e `Tenant` nunca é apagado (tem `ativo`).
 
 ## ADR-07: Dashboards pessoais continuam sendo apagados na exclusão lógica
 
-**Status**: Aceita
+**Status**: Superada pelo pacote em 2026-12-19
 **Data**: 2026-08-26
+
+> **Revisão (2026-12-19)**: o `mddev31/filament-dynamic-dashboard` 1.2 passou a conferir
+> `isForceDeleting()` antes de apagar
+> (`vendor/mddev31/filament-dynamic-dashboard/src/FilamentDynamicDashboardServiceProvider.php:cascadeDeletePersonalDashboardsWithUser:101`).
+> A exclusão lógica mantém o dashboard pessoal e a restauração o devolve; só a definitiva o
+> apaga. A alternativa 1 abaixo veio do vendor, sem código do kit. `ExclusaoDeUsuarioTest`
+> segue como contrato, agora dos dois lados.
 
 ### Contexto
 

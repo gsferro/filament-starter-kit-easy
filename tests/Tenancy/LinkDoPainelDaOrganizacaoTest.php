@@ -33,7 +33,7 @@ use Monolog\LogRecord;
  *
  * O endereço COMPLETO nunca é escrito à mão: onde ele é o oráculo, sai de
  * `Filament::getPanel('app')->getUrl($organizacao)`
- * (`vendor/filament/filament/src/Panel/Concerns/HasRoutes.php:getUrl:170`). Essa diferença é o
+ * (`vendor/filament/filament/src/Panel/Concerns/HasRoutes.php:getUrl:187`). Essa diferença é o
  * ponto de CT-01: a chave de rota do model é o `uuid`
  * (`app/Traits/TemUuid.php:getRouteKeyName:35`), e a rota do tenant é `{tenant:slug}` — quem
  * montasse a URL com `getRouteKey()` produziria o uuid.
@@ -50,7 +50,7 @@ use Monolog\LogRecord;
  * ## A asserção de HTML é UMA string adjacente
  *
  * Os três caminhos de render passam por `Filament\Support\generate_href_html()`
- * (`vendor/filament/support/src/helpers.php:generate_href_html:163`), que emite exatamente
+ * (`vendor/filament/support/src/helpers.php:generate_href_html:215`), que emite exatamente
  * `href="{url}" target="_blank"`, nessa ordem. `assertSee('target="_blank"')` solto é PROIBIDO
  * como oráculo: o topbar e o widget de informação do Filament já emitem `_blank` em toda página do
  * painel, então o caso ficaria verde com a feature inteira removida.
@@ -445,9 +445,9 @@ it('[CT-07] o link da tela abre em nova aba', function (string $tela): void {
  * barreira que existisse só no `Resource` ficaria verde em qualquer teste de componente.
  *
  * **403 e 404 são códigos diferentes, e a diferença é deliberada.** O portão 1 (`canAccessPanel`)
- * responde 403 (`vendor/filament/filament/src/Http/Middleware/Authenticate.php:authenticate:15`);
+ * responde 403 (`vendor/filament/filament/src/Http/Middleware/Authenticate.php:authenticate:19`);
  * o portão 2 (`canAccessTenant`) responde 404
- * (`vendor/filament/filament/src/Http/Middleware/IdentifyTenant.php:handle:13`), porque um 403
+ * (`vendor/filament/filament/src/Http/Middleware/IdentifyTenant.php:handle:14`), porque um 403
  * confirmaria que a organização EXISTE e bastaria varrer slugs para enumerar os clientes da
  * instalação — o mesmo argumento de `tests/Tenancy/AdminDaOrganizacaoTest.php:98`.
  *
@@ -801,7 +801,7 @@ it('[CT-15] cada linha exibe o endereco da sua propria organizacao', function ()
  *
  * O `04` listou `organização` como partição inválida. `alpha_dash` do Laravel é **unicode-aware**:
  * sem o argumento `ascii` a regra é `/\A[\pL\pM\pN_-]+\z/u`
- * (`vendor/laravel/framework/src/Illuminate/Validation/Concerns/ValidatesAttributes.php:validateAlphaDash:407`),
+ * (`vendor/laravel/framework/src/Illuminate/Validation/Concerns/ValidatesAttributes.php:validateAlphaDash:427`),
  * e `ç`/`ã` são `\pL`. O slug acentuado **grava**, e a linha nasceria vermelha contra a
  * implementação correta. Trocar `->alphaDash()` por `->alphaDash(ascii: true)` seria mexer numa
  * validação que não é desta feature para fazer um caso passar — recusado.
@@ -831,7 +831,7 @@ it('[CT-15] cada linha exibe o endereco da sua propria organizacao', function ()
  * **Medido, não suposto: a linha PASSA sem mexer em nada.** `->unique()` do Filament ignora o
  * próprio registro por padrão nesta versão —
  * `$ignoreRecord ??= $component->shouldUniqueValidationIgnoreRecordByDefault()`
- * (`vendor/filament/forms/src/Components/Concerns/CanBeValidated.php:unique:567`), com a
+ * (`vendor/filament/forms/src/Components/Concerns/CanBeValidated.php:unique:587`), com a
  * propriedade nascendo `true` (`:shouldUniqueValidationIgnoreRecordByDefault:34`). É por isso que
  * o mesmo `->unique()` sem argumento atende ao mesmo tempo CT-13 (salvar sem alterar, o registro
  * não colide consigo mesmo) e esta linha.

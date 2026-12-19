@@ -14,7 +14,7 @@ use MortalKiller\FilamentPageHeader\Concerns\HasPageHeader;
  *
  * Sem ela, o `ViewAction` da tabela abre MODAL em vez de navegar:
  * `Resources\Pages\Page::getDefaultActionUrl()` so devolve URL quando `hasPage('view')` e
- * verdadeiro (`vendor/filament/filament/src/Resources/Pages/Page.php:382-389`). E o mesmo motivo
+ * verdadeiro (`vendor/filament/filament/src/Resources/Pages/Page.php:411-419`). E o mesmo motivo
  * que o docblock de `ViewTenant` registra.
  *
  * ## Autorizacao: nada a declarar aqui, e isso e verificado

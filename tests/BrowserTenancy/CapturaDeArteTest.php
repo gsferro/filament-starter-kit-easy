@@ -755,7 +755,7 @@ it('[CT-B03] captura a busca ⌘K fechada e aberta com um termo e resultado', fu
  * (`app/Filament/Pages/Auth/EscolhaDePainel.php:62`), e chegar lá por `actingAs()` direto pularia
  * exatamente o formulário que a primeira captura precisa mostrar vazio.
  *
- * `ligarLoginUnificado()` só altera `config()` (`tests/Pest.php:507`), lida por request em
+ * `ligarLoginUnificado()` só altera `config()` (`tests/Pest.php:509`), lida por request em
  * `ConfiguracaoDoLogin::unificado()` — chega ao servidor in-process do `pest-plugin-browser`
  * porque é o MESMO processo PHP que serve o `visit()` (`.ai/rules/testes-browser.md`).
  */

@@ -2922,7 +2922,7 @@ it('[CT-90] o destino do link, a fila e quem dispara o lembrete desenhados são 
     });
 
     $codigo = codigoSemComentario((string) file_get_contents(app_path('Notifications/ConviteDeAcesso.php')));
-    expect($codigo)->toContain("Filament::getPanel('app')->route('auth.register'");
+    expect($codigo)->toContain("Paineis::doId('app')->route('auth.register'");
 
     $codigoLembrar = codigoSemComentario((string) file_get_contents(base_path('routes/console.php')));
     expect($codigoLembrar)->toContain('kit:convites-lembrar');
@@ -5498,7 +5498,7 @@ it('[CT-66] a citação de arquivo do kit resolve pelo símbolo, e a de número 
     'real, piso 5, @premissa P-22'                    => ['os comentários reais de Providers/Filament/AppPanelProvider.php', 'aceita, com as cinco citações de email_verified_at conferidas'],
     'número nu que apodrece no próximo edit (A-08 a)' => ['`KitServiceProvider.php:429`', 'recusa: sem símbolo'],
     'símbolo certo, linha velha'                      => ['`KitServiceProvider.php:ver-logs:172`', 'recusa: a linha 172 não contém ver-logs'],
-    'forma certa'                                     => ['`KitServiceProvider.php:ver-logs:503`', 'aceita'],
+    'forma certa'                                     => ['`KitServiceProvider.php:ver-logs:500`', 'aceita'],
 ]);
 
 /*

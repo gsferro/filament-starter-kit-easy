@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Jeffgreco13\FilamentBreezy\BreezyCore;
 use Laravel\Socialite\Socialite;
+use lockscreen\FilamentLockscreen\Support\LockState;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\RedirectResponse as RedirecionamentoDoProvedor;
 use Throwable;
@@ -358,7 +359,7 @@ final class LoginSocialController extends Controller
          * unificado `urlDoPainel()` consome `url.intended` de qualquer um. Lido ANTES do
          * `Auth::login()`, que troca o usuário da sessão.
          */
-        $sessaoTravada = session('lockscreen') === true;
+        $sessaoTravada = LockState::isLocked();
         $desbloqueio   = $sessaoTravada && Auth::id() === $user->getKey();
 
         if ($sessaoTravada && ! $desbloqueio) {
@@ -375,12 +376,11 @@ final class LoginSocialController extends Controller
         /*
          * A volta do provedor também DESTRAVA o bloqueio de sessão: `TelaBloqueio` oferece os
          * mesmos botões do login, para quem não tem senha local. Espelha o que o desbloqueio
-         * por senha faz (`LockerScreen::sessionRegenerate()`,
-         * vendor/marjose123/filament-lockscreen/src/Http/Livewire/LockerScreen.php:118-123);
-         * o `Auth::login()` acima já migrou o id da sessão.
+         * por senha faz: `LockState::unlock()` limpa a chave da trava por guard e usuário (desde o
+         * 3.6 é ela que decide), a chave antiga e renova a atividade. O `Auth::login()` acima já
+         * migrou o id da sessão.
          */
-        session()->put('lockscreen', false);
-        session()->put('session_last_activity', time());
+        LockState::unlock();
 
         Log::channel('autenticacao')->info(
             "[LoginSocialController@retorno] Autenticado pelo provedor | provedor: {$provedor->value} - user: {$user->getKey()} - email: ".$mascarado,
@@ -612,7 +612,7 @@ final class LoginSocialController extends Controller
          * sessão travada, a página que a trava guardou sai (P-07) — senão o `urlDoPainel()` do
          * unificado a entregaria a quem confirma, e no não unificado ela ficaria velha na sessão.
          */
-        if (session('lockscreen') === true) {
+        if (LockState::isLocked()) {
             session()->forget('url.intended');
         }
 
@@ -623,8 +623,7 @@ final class LoginSocialController extends Controller
 
         Auth::login($user);
 
-        session()->put('lockscreen', false);
-        session()->put('session_last_activity', time());
+        LockState::unlock();
 
         Log::channel('autenticacao')->info(
             "[LoginSocialController@confirmarVinculo] Vínculo confirmado pelo e-mail | provedor: {$provedor->value} - user: {$user->getKey()} - email: ".$mascarado,
@@ -781,7 +780,7 @@ final class LoginSocialController extends Controller
         $id = $this->painelDoContexto();
 
         return $id !== null && array_key_exists($id, Paineis::opcoes())
-            ? Filament::getPanel($id)
+            ? Paineis::doId($id)
             : Filament::getDefaultPanel();
     }
 

@@ -39,7 +39,7 @@ beforeEach(function (): void {
     /*
      * `audit.console` é false no kit (`config/audit.php:203`) e a suíte roda em console: sem esta
      * linha, `Auditable::isAuditingEnabled()`
-     * (`vendor/owen-it/laravel-auditing/src/Auditable.php:552-559`) devolve false e a trilha nunca
+     * (`vendor/owen-it/laravel-auditing/src/Auditable.php:595-602`) devolve false e a trilha nunca
      * é escrita. Os casos passariam por a tabela estar VAZIA em vez de por a coluna estar nela —
      * que é o pior resultado possível para um arquivo cuja tese é "a coluna entra na trilha".
      *

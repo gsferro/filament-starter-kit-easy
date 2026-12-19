@@ -140,13 +140,13 @@ guards `tests/Kit/MapaInterativo*Test.php` (catalog, publication, model and diag
 `composer dev` brings up **server + queue + vite + reverb** together, in a single terminal
 (`composer.json:"dev":123`, which runs `php artisan dev`); each process is registered by Laravel
 itself, in `DevCommands::registerDefaults()`
-(`vendor/laravel/framework/src/Illuminate/Foundation/DevCommands.php:registerDefaults:106`).
-`serve` brings up the development server (`:serve:112`).
+(`vendor/laravel/framework/src/Illuminate/Foundation/DevCommands.php:registerDefaults:110`).
+`serve` brings up the development server (`:serve:116`).
 `queue:listen --tries=1 --timeout=0` runs with no `--queue` flag, so it only listens to the
 `default` queue
-(`:queue:listen:113`, `vendor/laravel/framework/src/Illuminate/Queue/Console/ListenCommand.php:getQueue:83`,
+(`:queue:listen:117`, `vendor/laravel/framework/src/Illuminate/Queue/Console/ListenCommand.php:getQueue:85`,
 `config/queue.php:'queue':42`).
-`vite` shows up when there is a `package.json` (`:node('dev', 'vite'):119`).
+`vite` shows up when there is a `package.json` (`:node('dev', 'vite'):124`).
 Only off Windows does `pail` show up too (`:pcntl_fork:115`).
 `reverb:start` comes from the Reverb package itself
 (`vendor/laravel/reverb/src/Reverb.php:reverb:start:15`).

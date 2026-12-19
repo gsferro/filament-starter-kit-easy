@@ -19,7 +19,7 @@ use Spatie\Permission\PermissionRegistrar;
  * O que estes casos medem não é "existe permissão" — isso o Shield já fazia, e é o que tornava o
  * buraco invisível: `View:Pulse` estava no banco, aparecia como checkbox em `/admin/shield/roles`, e
  * desmarcá-la não mudava nada, porque o `canAccess()` default do Filament é `return true`
- * (`vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php:17-24`).
+ * (`vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php:22-29`).
  *
  * O par é sempre o mesmo: quem TEM a permissão entra, quem NÃO tem toma 403 — e o segundo lado é
  * arranjado revogando a permissão do papel real (`semAPermissao()`), nunca criando papel vazio, que
@@ -380,7 +380,7 @@ it('nega a tela de pacote a quem não tem a permissão, tendo ela sido revogada 
  * O arranjo é o que faz o caso discriminar: papel `infra` REAL, com todas as permissões de tela de
  * pacote revogadas. Assim `canAccessPanel()` continua valendo (usuário sem papel levaria 403 na
  * porta do painel e o caso mediria a porta) e o gate `command-center:access`, que é
- * `temPapelDoPainel('infra')` (`app/Providers/KitServiceProvider.php:173`), continua passando —
+ * `temPapelDoPainel('infra')` (`app/Providers/KitServiceProvider.php:172`), continua passando —
  * que é exatamente por que as três da Central seguem abrindo.
  *
  * **Este caso fica vermelho em dois eventos, e os dois são o que se quer saber:**

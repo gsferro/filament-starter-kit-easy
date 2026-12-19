@@ -34,9 +34,12 @@ final class RegistrarAiRun
             $driver = $event->prompt->provider()->name();
             $usage  = $event->response->usage;
 
+            // Mesmo mapeamento do LaravelAiDriver do ai-tasks: desde o laravel/ai 1.0 o
+            // `inputTokens` inclui o cache, e `tokens_in` guarda só a parte não cacheada, que o
+            // `Cost::calc()` cobra à tarifa base.
             $tokens = [
-                'tokens_in'          => $usage->promptTokens ?: null,
-                'tokens_out'         => $usage->completionTokens ?: null,
+                'tokens_in'          => max(0, $usage->uncachedInputTokens()) ?: null,
+                'tokens_out'         => $usage->outputTokens ?: null,
                 'cache_read_tokens'  => $usage->cacheReadInputTokens ?: null,
                 'cache_write_tokens' => $usage->cacheWriteInputTokens ?: null,
             ];
@@ -70,7 +73,7 @@ final class RegistrarAiRun
                 // semântica do flag `store_request` do pacote.
                 'response'    => config('ai-tasks.store_request') ? ['content' => $event->response->text] : null,
                 ...$tokens,
-                'cost'        => Cost::calc($driver, $tokens, config("ai-tasks.drivers.{$driver}", [])),
+                'cost'        => Cost::calc($driver, [...$tokens, 'model' => $event->prompt->model], config("ai-tasks.drivers.{$driver}", [])),
                 'started_at'  => now(),
                 'finished_at' => now(),
             ]);

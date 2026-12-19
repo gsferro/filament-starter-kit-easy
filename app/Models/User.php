@@ -46,14 +46,14 @@ use Spatie\Permission\Traits\HasRoles;
  * `->emailVerification(…, isRequired: true)`, e só o /app o liga, e só quando
  * `RegistroAberto::exigirVerificacaoDeEmail()`. Sem o contrato, porém, a tela de confirmação
  * responde 500 — `EmailVerificationPrompt::getVerifiable()` declara retorno `MustVerifyEmail`
- * (`vendor/filament/filament/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php:36-43`)
+ * (`vendor/filament/filament/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php:49-56`)
  * — e o middleware do Laravel não barra ninguém
  * (`Illuminate/Auth/Middleware/EnsureEmailIsVerified.php:32-40`). Era o passo 1 dos três que o
  * `AppPanelProvider` deixou escritos em comentário.
  *
  * O que o contrato NÃO faz, e é o que permitiu ligá-lo sem quebrar o convite: ele não dispara
  * e-mail sozinho. `Register::sendEmailVerificationNotification()` retorna cedo para quem já tem
- * o endereço validado (`Register.php:167-169`), e `Convite::aceitar()` grava `email_verified_at`
+ * o endereço validado (`Register.php:183-185`), e `Convite::aceitar()` grava `email_verified_at`
  * de propósito (`Convite.php:591`) — o token já provou posse do endereço. Convidado nasce
  * validado, vendor pula o envio.
  */
@@ -75,7 +75,7 @@ class User extends Authenticatable implements Auditable, FilamentUser, HasAvatar
      *
      * `Recyclable` é o que faz a Lixeira do /infra (`promethys/revive`) enxergar a exclusão: a
      * tela lista `recycle_bin_items`, e quem grava a linha ali é o evento `deleted` desta trait
-     * (`vendor/promethys/revive/src/Concerns/Recyclable.php:29-45`). `SoftDeletes` sozinho é
+     * (`vendor/promethys/revive/src/Concerns/Recyclable.php:19-35`). `SoftDeletes` sozinho é
      * exclusão sem tela para desfazer. Guarda: `tests/Kit/LixeiraTest.php`.
      *
      * Ela sobrescreve `booted()` — uma `booted()` futura nesta classe precisa chamar a da trait.
@@ -598,7 +598,7 @@ class User extends Authenticatable implements Auditable, FilamentUser, HasAvatar
          * na linha acima — a mesma tela não conserta o que acabou de fazer.
          *
          * Cada organização do usuário recebe o papel no contexto dela. É o que `Convite`
-         * já fazia por `contextoDoPapel()` (`app/Models/Convite.php:785-789`) e o que
+         * já fazia por `contextoDoPapel()` (`app/Models/Convite.php:786-790`) e o que
          * `RegistroAberto::atribuirPapel()` faz no cadastro. Sem tenancy, `contextos()`
          * devolve só o global, e o spatie ignora o team quando a flag está desligada.
          */

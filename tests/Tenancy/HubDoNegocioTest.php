@@ -37,7 +37,7 @@ beforeEach(function (): void {
  *
  * A segunda parte cobre a barra lateral sem gastar um caso: `canAccess()` falso também faz
  * `Page::registerNavigationItems()` retornar cedo
- * (`vendor/filament/filament/src/Pages/Page.php:133-135`).
+ * (`vendor/filament/filament/src/Pages/Page.php:137-139`).
  */
 it('recusa o hub do negócio enquanto a flag está desligada', function (): void {
     expect(config('kit.hub'))->toBeFalse();

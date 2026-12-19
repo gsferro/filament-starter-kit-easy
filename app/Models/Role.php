@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Paineis;
 use App\Traits\TemUuid;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -133,6 +134,6 @@ class Role extends SpatieRole
     public function convites(): HasMany
     {
         return $this->hasMany(Convite::class, 'role_id')
-            ->withoutGlobalScope(Filament::getPanel('app')->getTenancyScopeName());
+            ->withoutGlobalScope(Paineis::doId('app')->getTenancyScopeName());
     }
 }

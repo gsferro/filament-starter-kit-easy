@@ -235,7 +235,7 @@ it('revoga o convite e o link deixa de valer', function (): void {
 
     /*
      * `audit.console` é false no kit, e a suíte roda em console: sem esta linha o
-     * `Auditable::isAuditingEnabled()` (vendor/owen-it/laravel-auditing/src/Auditable.php:552-559)
+     * `Auditable::isAuditingEnabled()` (vendor/owen-it/laravel-auditing/src/Auditable.php:595-602)
      * devolve false e a trilha nunca é escrita — o teste passaria por a tabela estar
      * vazia, em vez de por o hash estar fora dela.
      */
@@ -346,7 +346,7 @@ it('veste o layout do auth designer sem vazar para as outras paginas', function 
 /**
  * As duas asserções juntas são o ponto: sem a segunda, o teste passaria por o registro
  * estar desligado. Cobre o efeito colateral de `Login::getSubheading()`
- * (`vendor/filament/filament/src/Auth/Pages/Login.php:445-455`).
+ * (`vendor/filament/filament/src/Auth/Pages/Login.php:519-530`).
  */
 it('nao oferece cadastro na tela de login', function (): void {
     $painel = Filament::getPanel('app');

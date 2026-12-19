@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Auth;
 use App\Models\User;
 use App\Support\ConfiguracaoDoLogin;
 use App\Support\DestinoAposLogin;
+use App\Support\Paineis;
 use Filament\Facades\Filament;
 use Filament\Panel;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -32,7 +33,7 @@ class TelaRecuperarSenhaUnificada extends TelaRecuperarSenha
     {
         if (! ConfiguracaoDoLogin::unificado()) {
             throw new HttpResponseException(new RedirectResponse(
-                Filament::getPanel('app')->getRequestPasswordResetUrl() ?? url('/'),
+                Paineis::doId('app')->getRequestPasswordResetUrl() ?? url('/'),
             ));
         }
 
@@ -53,7 +54,7 @@ class TelaRecuperarSenhaUnificada extends TelaRecuperarSenha
      *
      * Sem isto a recuperação fica quebrada em silêncio para metade das pessoas. O `request()` do
      * Filament só envia o e-mail se `$user->canAccessPanel(Filament::getCurrentOrDefaultPanel())`
-     * (`vendor/filament/filament/src/Auth/Pages/PasswordReset/RequestPasswordReset.php:71-77`) — e
+     * (`vendor/filament/filament/src/Auth/Pages/PasswordReset/RequestPasswordReset.php:78-97`) — e
      * aqui o painel corrente é o `app`, emprestado pelo `panel:app` da rota. Quem só acessa o
      * `/admin` recebia a mesma mensagem de "enviamos, se a conta existir" e **nenhum e-mail**.
      * Medido: acontece igual na tela do painel quando o painel corrente é o `app`.

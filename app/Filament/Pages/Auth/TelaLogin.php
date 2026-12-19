@@ -36,7 +36,7 @@ use Livewire\Attributes\Locked;
  * A tela de login dos TRÊS painéis. Duas diferenças em relação à do Auth Designer:
  *
  * 1. O link "Cadastre-se" é **condicionado ao registro aberto**. O `Login` do Filament o exibe
- *    sempre que o painel tem registro (`vendor/filament/filament/src/Auth/Pages/Login.php:445-456`),
+ *    sempre que o painel tem registro (`vendor/filament/filament/src/Auth/Pages/Login.php:519-531`),
  *    e o /app sempre tem — a rota de registro é a tela de aceite de convite. Enquanto o cadastro
  *    aberto está desligado (o default), o link levaria TODA visita a uma página que recusa. A
  *    leitura passa por `RegistroAberto`, o ponto único (ADR-02 de registro-e-aprovacao).

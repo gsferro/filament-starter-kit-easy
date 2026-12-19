@@ -97,7 +97,7 @@ final class DashboardDinamico
      *
      * As duas metades são necessárias: sem a segunda, o vendor aborta 403
      * quando existem dashboards e nenhum passa pelo `canDisplay()`
-     * (`vendor/mddev31/filament-dynamic-dashboard/src/Pages/DynamicDashboard.php:123-125`)
+     * (`vendor/mddev31/filament-dynamic-dashboard/src/Pages/DynamicDashboard.php:173-176`)
      * — e como o clássico devolve para a dinâmica, a raiz do painel ficava sem
      * saída: bastava o gestor restringir o único dashboard a um papel para
      * todo `panel_user` perder a tela de entrada (CT-28, CT-30).

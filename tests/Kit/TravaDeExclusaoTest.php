@@ -231,7 +231,7 @@ it('nega a exclusao em massa de convite no /app para quem tem a permissao', func
  *
  * **A persona NÃO é o `master_global`.** A primeira versão usava, e a revisão adversarial mostrou
  * que o caso não provava nada: o `master_global` vence por `Gate::before`
- * (`app/Models/Role.php:13`), então a resposta seria `allowed()` mesmo com a negação plantada na
+ * (`app/Models/Role.php:14`), então a resposta seria `allowed()` mesmo com a negação plantada na
  * policy. A persona discriminante é o papel `admin`, que decide **pela matriz**.
  */
 it('mantem a exclusao de usuario permitida no /admin', function (): void {

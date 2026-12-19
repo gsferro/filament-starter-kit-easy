@@ -173,7 +173,7 @@ class RoleResource extends Resource
                                     /*
                                      * Sem `->in()` explicito, de proposito: aqui o Select JA
                                      * valida no servidor. `Select::getInValidationRuleValues()`
-                                     * (`vendor/filament/forms/src/Components/Select.php:1787-1811`)
+                                     * (`vendor/filament/forms/src/Components/Select.php:1913-1937`)
                                      * devolve `[]` quando o state nao casa com nenhuma opcao, e
                                      * `CanBeValidated::getInValidationRule()` (`:808-815`) o
                                      * transforma em `Rule::in([])` - que reprova qualquer valor.
@@ -451,7 +451,7 @@ class RoleResource extends Resource
              *
              * `afterFormFilled` e chamado por `InteractsWithActions::mountAction()` logo depois
              * do `mount()`, uma vez por abertura
-             * (`vendor/filament/actions/src/Concerns/InteractsWithActions.php:185-194`).
+             * (`vendor/filament/actions/src/Concerns/InteractsWithActions.php:277-286`).
              */
             ->afterFormFilled(function (Model $record): void {
                 Log::channel('autenticacao')->info(
@@ -709,7 +709,7 @@ class RoleResource extends Resource
      * O título do registro — breadcrumb, título da tela de edição e resultado da busca global.
      *
      * O default devolve o atributo cru
-     * (`vendor/filament/filament/src/Resources/Resource/Concerns/HasLabels.php:105-108`), e é
+     * (`vendor/filament/filament/src/Resources/Resource/Concerns/HasLabels.php:110-126`), e é
      * por isso que o breadcrumb de `/admin/shield/roles/{uuid}/edit` dizia `panel_user`.
      * Chave é identificador, não rótulo — a mesma razão de `App\Support\Papeis` existir.
      */

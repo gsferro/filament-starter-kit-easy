@@ -15,6 +15,7 @@ use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Support\Str;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
+use MortalKiller\FilamentPageHeader\Concerns\HasPageHeader;
 use MortalKiller\FilamentPageHeader\PageHeaderPlugin;
 use Spatie\Permission\PermissionRegistrar;
 use Symfony\Component\Finder\Finder;
@@ -28,7 +29,7 @@ use Symfony\Component\Finder\Finder;
  *
  * Todo caso que afirma sobre HTML renderizado roda sobre `regiaoDoCabecalho()`, que recorta
  * EXATAMENTE o `<header class="fph-header …">…</header>` que o pacote emite
- * (`vendor/mortalkiller/filament-page-header/resources/views/header.blade.php:21-32`).
+ * (`vendor/mortalkiller/filament-page-header/resources/views/header.blade.php:32-56`).
  *
  * Isso não é preciosismo: a rodada anterior desta base produziu um oráculo que rodava sobre a
  * cauda inteira da página, e QUALQUER texto o satisfazia — 46 casos verdes sobre nada. Predicado
@@ -126,7 +127,7 @@ it('[CT-02] nao renderiza o cabecalho do pacote em tela que nao optou', function
  * `src` começar por "http" (aqui o oráculo é o caminho `storage/…`).
  *
  * Metade positiva do ADR-02. `Header::getAvatarUrl()`
- * (`vendor/mortalkiller/filament-page-header/src/Components/Header.php:169-180`) só aceita
+ * (`vendor/mortalkiller/filament-page-header/src/Components/Header.php:180-191`) só aceita
  * `http`/`https`, e `User::getFilamentAvatarUrl():888` devolve `Storage::disk('public')->url()`
  * — medido, aceito.
  *
@@ -544,14 +545,14 @@ it('[CT-48] da uma instancia propria do plugin a cada painel', function (): void
  *
  * É a medição que o `02` declarou em aberto, com o oráculo já fechado em `toBe()` da lista nominal,
  * como o `04` manda. Os cenários irmãos de R6 — CT-21 (`$record` travado), CT-22 (estado do
- * formulário), CT-23 (os nove métodos como ação), CT-24 (argumento tipado) e CT-25
+ * formulário), CT-23 (os métodos públicos do trait como ação), CT-24 (argumento tipado) e CT-25
  * (`data-fph-options` sem PII) — não foram implementados.
  *
  * Fecha o item que o `02` deixou explicitamente **a medir**, em vez de deduzir.
  *
  * O `HasPageHeader` é trait, e método de trait conta como declarado pela classe que o usa
  * (`vendor/livewire/livewire/src/Mechanisms/HandleComponents/HandleComponents.php:570-580`,
- * `Utils::getPublicMethodsDefinedBySubClass`, que só subtrai `render`). Logo os nove métodos
+ * `Utils::getPublicMethodsDefinedBySubClass`, que só subtrai `render`). Logo os métodos
  * públicos do trait viram ação chamável pelo navegador em toda página que o aplica — e um deles
  * devolve o registro.
  *
@@ -708,7 +709,7 @@ it('[EXTRA] esconde a acao de ver na lixeira, onde a ficha responderia 404', fun
  *
  * Achado 2 do `/code-review`. `ListRecords::getTableRecordUrlUsing()` itera `['view', 'edit']` e
  * para na primeira página que existir
- * (`vendor/filament/filament/src/Resources/Pages/ListRecords.php:162-164`). Registrar a rota
+ * (`vendor/filament/filament/src/Resources/Pages/ListRecords.php:186-188`). Registrar a rota
  * `view` portanto **mudou o destino do clique** nas duas listagens, de editar para ver.
  *
  * É o comportamento desejado — ver antes de editar é a ordem natural, e é o que `TenantResource`
@@ -760,13 +761,14 @@ it('[EXTRA] serve exatamente a CSS que o vendor traz', function (): void {
 })->group('kit');
 
 /**
- * [CT-23/CT-24] — as NOVE ações que o trait acrescenta ao componente não entregam segredo, e as
- * duas que carregam o registro carregam exatamente o mesmo que `[CT-20]` já trava.
+ * [CT-23/CT-24] — as ações que o trait acrescenta ao componente não entregam segredo, e a que
+ * carrega o registro carrega exatamente o mesmo que `[CT-20]` já trava.
  *
- * `HasPageHeader` acrescenta nove métodos públicos, e método de trait conta como declarado pela
+ * `HasPageHeader` acrescenta métodos públicos (nove até o 2.4, treze no 2.5; a lista sai do
+ * próprio trait por reflexão, para método novo entrar sozinho), e método de trait conta como declarado pela
  * subclasse — o portão do Livewire é `Utils::getPublicMethodsDefinedBySubClass($root)`
  * (`vendor/livewire/livewire/src/Mechanisms/HandleComponents/HandleComponents.php:570`), que só
- * subtrai `render`. Logo os nove viram ação chamável por `$wire.`, em **seis** telas do kit.
+ * subtrai `render`. Logo todos viram ação chamável por `$wire.`, em **seis** telas do kit.
  *
  * ## A auditoria do Blueprint deduziu errado, e este caso é o que mede
  *
@@ -774,14 +776,15 @@ it('[EXTRA] serve exatamente a CSS que o vendor traz', function (): void {
  * parâmetro tipado (`Schema`, `HeaderOptions`) — estourariam `TypeError` ao serem chamados sem
  * argumento, produzindo 500. **Não estouram.** Medido: os três respondem normalmente.
  *
- * E a medição achou o que a dedução não viu: `defaultHeaderSchema` devolve
- * `{"model": {…as 12 chaves…}}` — o registro, serializado. Não é furo: é o MESMO registro que a
+ * E a medição achou o que a dedução não viu: até o 2.4, `defaultHeaderSchema` devolvia
+ * `{"model": {…as 12 chaves…}}` — o registro, serializado (no 2.5 devolve `null`, e só
+ * `getPageHeaderRecord` carrega o registro). Não é furo: é o MESMO registro que a
  * pessoa já está autorizada a ver (`ViewRecord::hydrate():83` reautoriza a cada request) e as
  * MESMAS 12 chaves de `[CT-20]`, sem `password` e sem `remember_token`, que o `$hidden` recorta
  * (`app/Models/User.php:96`).
  *
- * O caso trava as duas pontas: nenhuma das nove entrega segredo, e as duas que carregam registro
- * carregam a lista fechada. Coluna nova no `users`, ou accessor entrando em `$appends`, deixa isto
+ * O caso trava as duas pontas: nenhuma entrega segredo, e a que carrega registro carrega a lista
+ * fechada. Coluna nova no `users`, ou accessor entrando em `$appends`, deixa isto
  * vermelho — que é o momento certo de decidir se ela pode viajar.
  */
 it('[CT-23/CT-24] nao entrega segredo pelas acoes que o trait acrescenta ao componente', function (): void {
@@ -800,15 +803,16 @@ it('[CT-23/CT-24] nao entrega segredo pelas acoes que o trait acrescenta ao comp
         'email_verified_at', 'id', 'name', 'origem', 'updated_at', 'uuid',
     ];
 
-    $osNove = [
-        'headerSchema', 'defaultHeaderSchema', 'getPageHeaderRecord', 'getPageHeaderSchemaClass',
-        'pageHeaderOptions', 'getPageHeaderOptions', 'getPageHeaderComponent', 'pageHeaderIsEnabled',
-        'getHeader',
-    ];
+    $doTrait = array_map(
+        static fn (ReflectionMethod $metodo): string => $metodo->getName(),
+        (new ReflectionClass(HasPageHeader::class))->getMethods(ReflectionMethod::IS_PUBLIC),
+    );
+
+    expect($doTrait)->toContain('getPageHeaderRecord', 'defaultHeaderSchema', 'getHeader');
 
     $comRegistro = 0;
 
-    foreach ($osNove as $metodo) {
+    foreach ($doTrait as $metodo) {
         $retorno = $chamar($metodo);
         $json    = json_encode($retorno, JSON_THROW_ON_ERROR);
 
@@ -834,7 +838,7 @@ it('[CT-23/CT-24] nao entrega segredo pelas acoes que o trait acrescenta ao comp
     }
 
     // Controle de não-vacuidade: se nenhuma devolvesse registro, o laço acima não afirmaria nada.
-    expect($comRegistro)->toBe(2, 'mudou quantas acoes do trait carregam o registro — reavalie');
+    expect($comRegistro)->toBe(1, 'mudou quantas acoes do trait carregam o registro — reavalie');
 })->group('kit');
 
 /*
@@ -1126,7 +1130,7 @@ it('[CT-14] esconde a acao de ficha de quem nao tem a permissao, e a devolve com
 /**
  * [CT-21] — o identificador do registro não aceita troca pelo navegador.
  *
- * `$record` é `#[Locked]` em `vendor/filament/filament/src/Resources/Pages/Concerns/InteractsWithRecord.php:16`,
+ * `$record` é `#[Locked]` em `vendor/filament/filament/src/Resources/Pages/Concerns/InteractsWithRecord.php:17`,
  * e o `02` registra isso como fronteira aplicada. Fronteira de framework herdada é a que ninguém
  * testa — e é a que some numa sobrescrita da `ViewUser` que redeclare a propriedade.
  *
@@ -1424,7 +1428,7 @@ it('[CT-38] mostra a origem da conta traduzida no metadata', function (string $o
  * **O `04` supõe que o kit roda em `America/Sao_Paulo`. Não roda**: `config('app.timezone')` é
  * `UTC` (medido). E mudar o config em tempo de execução **não** desloca a data: entrada de data do
  * Filament resolve o fuso por `FilamentTimezone::get()`, e não pelo config direto
- * (`vendor/filament/infolists/src/Components/Concerns/CanFormatState.php:472`). A primeira escrita
+ * (`vendor/filament/infolists/src/Components/Concerns/CanFormatState.php:478`). A primeira escrita
  * deste caso trocava o config e reprovava com `11/03/2026`, medindo a coisa errada.
  *
  * O invariante que sobrevive, e é o que importa, é: a data exibida segue o **fuso de exibição**, e

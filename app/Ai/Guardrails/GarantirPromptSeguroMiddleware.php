@@ -6,10 +6,8 @@ use App\Ai\Agents\AgenteBase;
 use App\Ai\Agents\GuardaPrompt;
 use App\Ai\Exceptions\PromptInjecaoBloqueadaException;
 use App\Data\Ia\VeredictoDoGuardrailData;
-use Closure;
 use Illuminate\Support\Facades\Log;
-use Laravel\Ai\Prompts\AgentPrompt;
-use Laravel\Ai\Responses\StructuredAgentResponse;
+use Laravel\Ai\Contracts\Agent;
 use Throwable;
 
 /**
@@ -24,25 +22,26 @@ use Throwable;
  * Ordem no paper: DEPOIS dos guards determinísticos (que são de graça) e ANTES do redator de
  * PII — o classificador precisa ver o texto original para julgar a intenção.
  */
-final class GarantirPromptSeguroMiddleware
+final class GarantirPromptSeguroMiddleware implements GuardaDeEntrada
 {
-    public function handle(AgentPrompt $prompt, Closure $next): mixed
+    use RepassaOPasso;
+
+    public function inspecionar(string $prompt, Agent $agente): string
     {
-        $veredito = $this->classificar($prompt);
+        $veredito = $this->classificar($prompt, $agente);
 
         // FAIL-OPEN deliberado: classificador indisponível não derruba o chat. A camada 1
         // (regex) e o escopo de dados nas tools continuam de pé, e derrubar todo o
         // atendimento porque o container local caiu é pior que aceitar a janela. O warning
         // do `classificar()` é o sinal de operação.
         if ($veredito === null || $veredito->seguro) {
-            return $next($prompt);
+            return $prompt;
         }
 
         $categoria = $veredito->categoria;
-        $agente    = $prompt->agent;
 
         Log::channel('ai')->warning(
-            '[GarantirPromptSeguroMiddleware@handle] Prompt classificado como inseguro e bloqueado | categoria: '.$categoria,
+            '[GarantirPromptSeguroMiddleware@inspecionar] Prompt classificado como inseguro e bloqueado | categoria: '.$categoria,
             [
                 'agente'    => $agente::class,
                 'slug'      => $agente instanceof AgenteBase ? $agente->slug() : null,
@@ -66,16 +65,16 @@ final class GarantirPromptSeguroMiddleware
      * (`GuardaPrompt::schema():50-63`) passa a ser verificável, e o `seguro` recebe o cast que
      * impede `"false"` em texto de virar `true` (ver `VeredictoDoGuardrailData`).
      */
-    private function classificar(AgentPrompt $prompt): ?VeredictoDoGuardrailData
+    private function classificar(string $prompt, Agent $agente): ?VeredictoDoGuardrailData
     {
         try {
-            $resposta = (new GuardaPrompt)->prompt($prompt->prompt);
+            $resposta = (new GuardaPrompt)->prompt($prompt);
 
-            // O SDK só devolve `StructuredAgentResponse` quando o provider honrou o schema
-            // (`Providers\Concerns\GeneratesText`). Provider que ignorou o structured output
-            // devolve texto solto: sem veredito confiável, segue sem opinião em vez de adivinhar
-            // o rótulo.
-            if ($resposta instanceof StructuredAgentResponse) {
+            // Desde o laravel/ai 1.0 todo agente com schema recebe `StructuredAgentResponse`; quando
+            // o provider ignorou o structured output, `structured` vem vazio
+            // (`vendor/laravel/ai/src/Providers/Concerns/GeneratesText.php:94-100`). Sem veredito confiável,
+            // segue sem opinião em vez de adivinhar o rótulo.
+            if ($resposta->structured !== []) {
                 return VeredictoDoGuardrailData::de($resposta);
             }
 
@@ -87,15 +86,15 @@ final class GarantirPromptSeguroMiddleware
              * usuário.
              */
             Log::channel('ai')->warning(
-                '[GarantirPromptSeguroMiddleware@classificar] Classificador respondeu fora do schema, seguindo com as camadas determinísticas | agente: '.$prompt->agent::class,
-                ['agente' => $prompt->agent::class, 'acao' => 'schema'],
+                '[GarantirPromptSeguroMiddleware@classificar] Classificador respondeu fora do schema, seguindo com as camadas determinísticas | agente: '.$agente::class,
+                ['agente' => $agente::class, 'acao' => 'schema'],
             );
 
             return null;
         } catch (Throwable $e) {
             Log::channel('ai')->warning(
-                '[GarantirPromptSeguroMiddleware@classificar] Classificador local indisponível, seguindo com as camadas determinísticas | agente: '.$prompt->agent::class,
-                ['agente' => $prompt->agent::class, 'exception' => $e->getMessage(), 'acao' => 'fail_open'],
+                '[GarantirPromptSeguroMiddleware@classificar] Classificador local indisponível, seguindo com as camadas determinísticas | agente: '.$agente::class,
+                ['agente' => $agente::class, 'exception' => $e->getMessage(), 'acao' => 'fail_open'],
             );
 
             return null;

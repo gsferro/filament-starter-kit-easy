@@ -9,6 +9,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Support\ConfiguracaoDoLogin;
 use App\Support\EmailComMais;
+use App\Support\Paineis;
 use App\Support\RegistroAberto;
 use Caresome\FilamentAuthDesigner\Data\AuthDesignerConfig;
 use Caresome\FilamentAuthDesigner\Pages\Auth\Register;
@@ -197,7 +198,7 @@ class RegistroPorConvite extends Register
         $org = request()->query('org');
 
         return parent::loginAction()->url(
-            Filament::getPanel('app')->getLoginUrl(is_string($org) && filled($org) ? ['org' => $org] : []),
+            Paineis::doId('app')->getLoginUrl(is_string($org) && filled($org) ? ['org' => $org] : []),
         );
     }
 
@@ -339,7 +340,7 @@ class RegistroPorConvite extends Register
      */
     private function urlDaOrganizacao(bool $semOrganizacao = false): string
     {
-        $painel = Filament::getPanel('app');
+        $painel = Paineis::doId('app');
         $tenant = $semOrganizacao ? null : $this->convite()->tenant;
 
         return $painel->getUrl($tenant) ?? url($painel->getPath());
@@ -348,7 +349,7 @@ class RegistroPorConvite extends Register
     /** O login do `/app`, ou a raiz dele num painel sem `->login()` — ADR-02 de `phpstan-nivel-8`. */
     private function urlDeLoginDoApp(): string
     {
-        $painel = Filament::getPanel('app');
+        $painel = Paineis::doId('app');
 
         return $painel->getLoginUrl() ?? url($painel->getPath());
     }
@@ -508,7 +509,7 @@ class RegistroPorConvite extends Register
          * em disco.
          *
          * `rateLimit()` vem da trait `WithRateLimiting`, que já está na classe pai
-         * (`vendor/filament/filament/src/Auth/Pages/Register.php:45`) e é o mesmo mecanismo que
+         * (`vendor/filament/filament/src/Auth/Pages/Register.php:48`) e é o mesmo mecanismo que
          * o Filament usa no envio do formulário (`:73`). A chave é
          * `componente|método|IP`, então o limite é por IP.
          *

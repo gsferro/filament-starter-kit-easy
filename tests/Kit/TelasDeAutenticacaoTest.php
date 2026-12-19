@@ -134,7 +134,7 @@ it('não veste a página comum do painel com o layout de autenticação', functi
  * `HasAuthDesignerLayout::boot()` faz `static::$layout = ...`
  * (`vendor/caresome/filament-auth-designer/src/Concerns/HasAuthDesignerLayout.php:14`). Sem a
  * redeclaração da propriedade em `TelaDoisFatores`, a atribuição cai no estático de
- * `Filament\Pages\SimplePage` (`vendor/filament/filament/src/Pages/SimplePage.php:12`) e a
+ * `Filament\Pages\SimplePage` (`vendor/filament/filament/src/Pages/SimplePage.php:16`) e a
  * primeira renderização do 2FA passa a vestir o layout de login em toda página simples do
  * processo. CT-01 fica VERDE com esse defeito presente — só este caso o denuncia.
  *
@@ -217,7 +217,7 @@ it('abre a sessão de 2FA com código de recuperação e consome o código', fun
  * CT-09 — o aceite de convite espelhado.
  *
  * Precisa de convite VÁLIDO na query string: sem ele `RegistroPorConvite::recusar()` manda
- * para o login (`app/Filament/Pages/Auth/RegistroPorConvite.php:200-255`) e o caso mediria a
+ * para o login (`app/Filament/Pages/Auth/RegistroPorConvite.php:200-256`) e o caso mediria a
  * tela de login — ficando verde com o eixo errado.
  *
  * O convite é montado inline, e não por helper: `.ai/rules/testes.md` manda que helper usado
@@ -249,7 +249,7 @@ it('espelha o aceite de convite: arte à direita, formulário à esquerda', func
  *
  * Por que não um `$this->get()` da tela: MEDIDO, ela responde 500.
  * `EmailVerificationPrompt::getVerifiable()` declara retorno `MustVerifyEmail`
- * (`vendor/filament/filament/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php:36-43`)
+ * (`vendor/filament/filament/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php:49-56`)
  * e é chamada no `mount()` (`:31`); `App\Models\User` não implementa a interface. Ligar a
  * verificação de e-mail de verdade está FORA deste requisito — ver ADR-03 da wiki
  * `auth-designer-telas`.

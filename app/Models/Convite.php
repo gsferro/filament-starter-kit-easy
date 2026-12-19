@@ -6,6 +6,7 @@ use App\Data\Convite\ResultadoDoConviteEmMassaData;
 use App\Notifications\ConviteDeAcesso;
 use App\Support\ContextoDePapeis;
 use App\Support\EmailComMais;
+use App\Support\Paineis;
 use App\Traits\AuditsFillables;
 use App\Traits\ModeloCacheavel;
 use App\Traits\TemUuid;
@@ -561,7 +562,7 @@ class Convite extends Model implements Auditable
     public static function pendentesPara(?User $user): Builder
     {
         $query = static::query()
-            ->withoutGlobalScope(Filament::getPanel('app')->getTenancyScopeName())
+            ->withoutGlobalScope(Paineis::doId('app')->getTenancyScopeName())
             ->pendentes();
 
         return $user instanceof User
@@ -630,7 +631,7 @@ class Convite extends Model implements Auditable
      * Cria o usuário, vincula a organização e atribui o papel NO CONTEXTO CERTO.
      *
      * Roda dentro da transação que `Register::register()` já abriu
-     * (`vendor/filament/filament/src/Auth/Pages/Register.php:84-102`): se qualquer passo
+     * (`vendor/filament/filament/src/Auth/Pages/Register.php:96-116`): se qualquer passo
      * falhar, não sobra usuário órfão nem convite meio-aceito.
      *
      * @param  array<string, mixed>  $dados  o estado do formulário, já validado e com a senha hasheada

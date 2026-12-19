@@ -118,7 +118,7 @@ enum DensidadeDoLayout: string implements HasLabel
      * **Existe para que o campo NÃO seja `->options(DensidadeDoLayout::class)`**, e isso não é
      * preferência: passar a classe faz o Filament casteá-la de volta para instância do enum, e o
      * `fill()` do spatie atribui essa instância direto à propriedade
-     * (`vendor/spatie/laravel-settings/src/Settings.php:fill:178`; a atribuição é a `:181`). Com a propriedade tipada `string`
+     * (`vendor/spatie/laravel-settings/src/Settings.php:fill:192`; a atribuição é a `:195`). Com a propriedade tipada `string`
      * o resultado é `TypeError` ao **salvar a tela inteira** — não só este campo. Foi a suíte que
      * pegou: 60 casos de outras features (login social, anti-robô, login unificado) passaram a
      * dar erro porque todos salvam a mesma página.

@@ -11,7 +11,7 @@ use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
  *
  * Mesmo buraco das Pages, e pelo mesmo motivo: o Shield gerava `View:{Widget}` para os 23 widgets
  * dos painéis `/admin` e `/infra`, o `PapeisSeeder` as entregava, a tela de papéis as mostrava — e
- * nada as consultava. `vendor/filament/widgets/src/Widget.php:34-37` é
+ * nada as consultava. `vendor/filament/widgets/src/Widget.php:36-39` é
  * `canView(): bool { return true; }`.
  *
  * O que o kit tinha em 18 dos 23 widgets **não era autorização**: era

@@ -172,34 +172,35 @@ Where the route has `{org}`, it is multi-tenant mode — without it, the path is
 
 The widget works in two phases: `enviar()` validates the question (up to 2000 characters,
 `app/Livewire/AssistenteChatWidget.php:Validate:47`) and stores it as pending; `responder()` streams
-through the agent. The SDK wraps the pipeline with `RememberConversation` **before** `middleware()`
-runs, because `Assistente` uses `RemembersConversations`
-(`vendor/laravel/ai/src/Providers/Concerns/GeneratesText.php:RemembersConversations:148`); inside
-it, the order comes from the `agentes_ia.guardrails` catalog, resolved by `GuardrailRegistry::MAPA`
-(`app/Ai/Guardrails/GuardrailRegistry.php:MAPA:23-27`) and seeded by
+through the agent. The order comes from the `agentes_ia.guardrails` catalog, resolved by
+`GuardrailRegistry::MAPA` (`app/Ai/Guardrails/GuardrailRegistry.php:MAPA:27-31`) and seeded by
 `database/seeders/AssistenteSeeder.php:guardrails:39`, with `BudgetGuardMiddleware` first
-(`app/Ai/Agents/AgenteBase.php:middleware:66`) and `AiAuditMiddleware` last
-(`app/Ai/Agents/Assistente.php:middleware:61`).
+(`app/Ai/Agents/AgenteBase.php:middleware:78`) and `AiAuditMiddleware` last
+(`app/Ai/Agents/Assistente.php:middleware:61`). The guards that judge the message (budget, regex,
+classifier and PII redactor) run in `AgenteBase::stream()`, **before** the SDK gets the request
+(`app/Ai/Agents/AgenteBase.php:guardarEntrada:135`): the `RememberConversation` the SDK puts outside
+the pipeline (`vendor/laravel/ai/src/Providers/Concerns/StreamsText.php:111`)
+stores the message before the agent middleware and also stores a failed turn, so it only sees the
+message already approved and redacted. The output filter and the audit run on every generation step.
 
 ```mermaid
 sequenceDiagram
 %% DG-11
 accTitle: Assistant sequence
-accDescr: RememberConversation wraps the pipeline; the budget guard and the four catalog guardrails run in their real order before the provider; the output filter acts on the response, without stopping the stream; only the request that reaches the provider becomes a row in ai_runs.
+accDescr: the budget guard and the catalog input guards run in their real order before the SDK, and RememberConversation only stores the approved, redacted message; the output filter acts on the response, without stopping the stream; only the request that reaches the provider becomes a row in ai_runs.
   participant usuario as User
   participant widget as AssistenteChatWidget (KIT_AGENTES_IA)
-  participant remember as RememberConversation (vendor)
   participant budget as BudgetGuardMiddleware
   participant prompt_injection as PromptInjectionGuardMiddleware
   participant prompt_guard_local as GarantirPromptSeguroMiddleware (classifier)
   participant pii_redactor as PiiRedactorMiddleware
+  participant remember as RememberConversation (vendor)
   participant auditoria as AiAuditMiddleware
   participant provider as AI provider
   participant filtro_saida as FiltroSaidaSensivelMiddleware
   participant ledger as RegistrarAiRun -> ai_runs
   usuario->>widget: question (enviar(), up to 2000 characters)
-  widget->>remember: responder() (stream)
-  remember->>budget: prompt
+  widget->>budget: responder() (stream, AgenteBase::stream())
   alt monthly budget exhausted
     budget-->>widget: BudgetExceededException
   else within budget
@@ -213,12 +214,14 @@ accDescr: RememberConversation wraps the pipeline; the budget guard and the four
         prompt_guard_local-->>widget: PromptInjecaoBloqueadaException
       else safe, or classifier unavailable (fail-open)
         prompt_guard_local->>pii_redactor: prompt
-        pii_redactor->>auditoria: redacted prompt (never blocks)
-        auditoria->>provider: prompt (logged last)
-        provider->>filtro_saida: response (stream)
+        pii_redactor->>remember: redacted prompt (never blocks)
+        note right of remember: stores the already redacted message - a refusal above stores nothing
+        remember->>auditoria: redacted prompt
+        auditoria->>provider: each generation step (logged last)
+        provider->>filtro_saida: step response (stream)
         note right of filtro_saida: detects but does NOT stop the stream - the deltas already went out
         filtro_saida->>remember: response (redacted if flagged)
-        remember->>widget: title + original message + already redacted response
+        remember->>widget: title + redacted message + already redacted response
         widget->>ledger: AgentStreamed
         note right of ledger: usually 2 rows per turn (prompt guard + assistant) - 1 when the classifier fails (fail-open)
       end
@@ -228,8 +231,8 @@ accDescr: RememberConversation wraps the pipeline; the budget guard and the four
 
 The ledger comes from an event listener, never a direct call:
 `Event::listen([AgentPrompted::class, AgentStreamed::class], RegistrarAiRun::class)`
-(`app/Providers/KitServiceProvider.php:AgentStreamed:524`), and `RegistrarAiRun::handle()` writes to
-`ai_runs` with `status: 'ok'` (`app/Ai/Listeners/RegistrarAiRun.php:AiRun::create:44`) — a request
+(`app/Providers/KitServiceProvider.php:AgentStreamed:521`), and `RegistrarAiRun::handle()` writes to
+`ai_runs` with `status: 'ok'` (`app/Ai/Listeners/RegistrarAiRun.php:AiRun::create:47`) — a request
 blocked by any layer above **never** reaches this row. The widget exists on the panels the settings
 screen picks, mounted by a global render hook
 (`app/Providers/Concerns/ConfiguraFilamentGlobal.php:configuraChatDoAssistente:184`) decided by

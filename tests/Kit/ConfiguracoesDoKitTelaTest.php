@@ -341,7 +341,7 @@ it('mantem a senha guardada quando o campo fica em branco', function (): void {
  * **não pode ser gravada pela tela**.
  *
  * Foi o que aconteceu: a closure era `fn (?string $estado)`, e o Filament resolve dependência de
- * closure por NOME (`vendor/filament/schemas/src/Components/Component.php:87-98`). Nome
+ * closure por NOME (`vendor/filament/schemas/src/Components/Component.php:114-125`). Nome
  * desconhecido com tipo escalar não resolve para nada
  * (`vendor/filament/support/src/Concerns/EvaluatesClosures.php:143-160`), então a closure recebia
  * `null`, `filled(null)` era `false`, e a chave nunca chegava ao `save()`. A senha de SMTP foi

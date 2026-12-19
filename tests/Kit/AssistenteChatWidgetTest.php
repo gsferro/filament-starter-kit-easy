@@ -200,8 +200,8 @@ it('[CT-22] um usuário autenticado que não é dono recebe 404 na conversa alhe
  * caracterização da `main`, não número novo do `00`.
  *
  * `Assistente::fake(['ok'])` registra o prompt mesmo em streaming: `stream()` passa pelo MESMO
- * `gatherMiddlewareFor()` de `prompt()` (`vendor/laravel/ai/src/Providers/Concerns/GeneratesText.php:142`,
- * também usado por `StreamsText.php:35`), que grava em `Ai::recordPrompt()` quando o agente está
+ * `gatherMiddlewareFor()` de `prompt()` (`vendor/laravel/ai/src/Providers/Concerns/GeneratesText.php:156`,
+ * também usado por `StreamsText.php:43`), que grava em `Ai::recordPrompt()` quando o agente está
  * faked — por isso `assertPrompted()`/`assertNeverPrompted()` são oráculo válido aqui, ao
  * contrário do que a nota do `04` cogitava como fallback.
  *

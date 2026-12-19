@@ -159,7 +159,7 @@ class TenantForm
                             ->label('Cor primária livre')
                             ->hex()
                             // `hex()` NÃO valida: ele só troca o formato do picker
-                            // (vendor/filament/forms/src/Components/ColorPicker.php:31-36). Sem a
+                            // (vendor/filament/forms/src/Components/ColorPicker.php:39-44). Sem a
                             // regra abaixo, `roxo` e `rgb(124,58,237)` entram sem erro — e
                             // `Color::generatePalette()` não estoura com lixo: o `sscanf` falha, o
                             // chroma cai abaixo de 0.03 e a paleta inteira sai ACROMÁTICA. O painel

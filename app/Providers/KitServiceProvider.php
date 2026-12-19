@@ -22,7 +22,6 @@ use App\Settings\ConfiguracoesDoKit;
 use App\Support\AparenciaDoUsuario;
 use App\Support\ConfiguracaoDoLogin;
 use App\Support\DestinoAposLogin;
-use App\Support\DockDeAtalhos;
 use App\Support\PoliciesDeVendor;
 use App\Support\ProxiesConfiaveis;
 use App\Support\TetoDeUpload;
@@ -198,8 +197,6 @@ class KitServiceProvider extends ServiceProvider
         $this->configureOrdemDasCascadeLayers();
         $this->configureDensidadeDoLayout();
         $this->configureCorrecoesDeCss();
-        // A cópia corrigida do bundle do dock no lugar do `dist/` (ver DockDeAtalhos::SCRIPT_CORRIGIDO).
-        DockDeAtalhos::servirScriptCorrigido();
         $this->configureTelaDeLogin();
         $this->configureLoginUnificado();
         $this->registrarPainelNoLogDeAcesso();
@@ -820,8 +817,8 @@ class KitServiceProvider extends ServiceProvider
      * social e o rodape.
      *
      * `FilamentView::registerRenderHook()` e nao `$panel->renderHook()`: sem `$scopes` o hook
-     * cai no escopo vazio (`vendor/filament/support/src/View/ViewManager.php:32-34`), e o
-     * `renderHook()` renderiza o escopo vazio em QUALQUER escopo pedido (`:93-96`). Uma
+     * cai no escopo vazio (`vendor/filament/support/src/View/ViewManager.php:53`), e o
+     * `renderHook()` renderiza o escopo vazio em QUALQUER escopo pedido (`:106-107`). Uma
      * registracao cobre os tres paineis. Pelo painel seriam tres blocos identicos em tres
      * providers — e o defeito historico do kit nessa area e exatamente configurar um painel e
      * esquecer os outros dois, como diz o docblock de

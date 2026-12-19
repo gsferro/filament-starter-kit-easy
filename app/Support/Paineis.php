@@ -9,6 +9,7 @@ use Harvirsidhu\FilamentCards\CardItem;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Str;
+use LogicException;
 use RuntimeException;
 
 /**
@@ -258,6 +259,18 @@ final class Paineis
     public static function correnteOuPadrao(): Panel
     {
         return Filament::getCurrentPanel() ?? Filament::getDefaultPanel();
+    }
+
+    /**
+     * O painel registrado com este id — o kit só pede painéis que ele mesmo registra.
+     *
+     * `Filament::getPanel()` devolve `null` para id que não existe, e desde o Filament 5.12 a
+     * fachada o anota `?Panel`. Id que falta é defeito de instalação, não estado de tela: falha
+     * aqui, com o id na mensagem, em vez de um `Call to a member function on null` adiante.
+     */
+    public static function doId(string $id): Panel
+    {
+        return Filament::getPanel($id) ?? throw new LogicException("Painel [{$id}] não está registrado.");
     }
 
     /**

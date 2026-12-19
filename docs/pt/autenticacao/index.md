@@ -51,9 +51,9 @@ accDescr: A checagem canAccessPanel() vem antes de qualquer desafio de 2FA, que 
 A tela de login do kit intercepta a falha do Filament só para explicar a conta indisponível
 (`app/Filament/Pages/Auth/TelaLogin.php:authenticate:232`); o rate limit de 5 tentativas é do
 próprio Filament (`vendor/filament/filament/src/Auth/Pages/Login.php:rateLimit(5):70`), que também
-decide com `canAccessPanel()` (`vendor/filament/filament/src/Auth/Pages/Login.php:canAccessPanel:188`).
+decide com `canAccessPanel()` (`vendor/filament/filament/src/Auth/Pages/Login.php:canAccessPanel:210`).
 O destino do login é sempre `app(LoginResponse::class)`, vinculado a `RespostaDeLogin`
-(`app/Providers/KitServiceProvider.php:LoginResponse:901`). A pilha do próximo request (ordem real,
+(`app/Providers/KitServiceProvider.php:LoginResponse:898`). A pilha do próximo request (ordem real,
 conferida com `php artisan route:list --json`) é `Authenticate` → `AuthenticateSession` →
 `MustTwoFactor` → `Locker` → `ExigirEmailVerificado` (só obrigatório no `/app`, com a chave ligada).
 

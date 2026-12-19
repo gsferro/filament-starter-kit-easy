@@ -16,7 +16,7 @@ use Filament\Support\Icons\Heroicon;
  * ## Por que ela existe
  *
  * Sem `infolist()`, o `ViewRecord` cai no formulário DESABILITADO
- * (`vendor/filament/filament/src/Resources/Pages/ViewRecord.php:defaultInfolist:182`, que só é
+ * (`vendor/filament/filament/src/Resources/Pages/ViewRecord.php:defaultInfolist:195`, que só é
  * consultado quando há componentes — sem eles a página monta o form). O Filament Blueprint chama
  * isso de *"looks poor"*, e aqui ficaria pior que o normal: a `ViewTenant` acabou de ganhar um
  * cabeçalho rico, e o contraste seria topo elaborado sobre campos cinzentos inertes.
@@ -87,7 +87,7 @@ class TenantInfolist
                     ->schema([
                         /*
                          * `urlDaLogo()` e não a coluna crua: ele confere
-                         * `Storage::disk('public')->exists()` antes (`app/Models/Tenant.php:urlDaLogo:205`),
+                         * `Storage::disk('public')->exists()` antes (`app/Models/Tenant.php:urlDaLogo:206`),
                          * então path órfão degrada para o placeholder em vez de renderizar imagem
                          * quebrada — que é o oposto do que a tela promete.
                          */

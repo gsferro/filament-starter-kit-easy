@@ -256,8 +256,8 @@ class UserResource extends Resource
      * escrever e a intuicao nao sabe o que a ficha mostra.
      *
      * Sobrescrever a RESPOSTA e nao `canView()`: e a resposta que `ViewRecord::authorizeAccess()`
-     * le, via `canView()` (`vendor/filament/filament/src/Resources/Pages/ViewRecord.php:80` ->
-     * `Resource/Concerns/HasAuthorization.php:canView:194`). Por painel, e nao na `UserPolicy`:
+     * le, via `authorizeView()` (`vendor/filament/filament/src/Resources/Pages/ViewRecord.php:86` ->
+     * `Resource/Concerns/HasAuthorization.php:authorizeView:264`), sem passar por `canView()`. Por painel, e nao na `UserPolicy`:
      * no /admin abrir a ficha do `master_global` e legitimo.
      */
     public static function getViewAuthorizationResponse(Model $record): Response

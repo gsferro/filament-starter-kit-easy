@@ -66,7 +66,7 @@ class HubDeAdministracao extends CardsPage
      *
      * **Um método só, sem `shouldRegisterNavigation()` à mão.** Em Page do Filament 5 o
      * `canAccess()` basta para os três efeitos: `Page::registerNavigationItems()` retorna cedo
-     * quando ele é falso (`vendor/filament/filament/src/Pages/Page.php:133-135`), e a categoria
+     * quando ele é falso (`vendor/filament/filament/src/Pages/Page.php:137-139`), e a categoria
      * `PagesAutorizadasCategory` do Spotlight consulta o mesmo método. Em RESOURCE são dois — é por
      * isso que `ProjetoResource` sobrescreve os dois e esta Page, um.
      *

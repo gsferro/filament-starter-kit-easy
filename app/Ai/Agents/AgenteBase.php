@@ -3,12 +3,21 @@
 namespace App\Ai\Agents;
 
 use App\Ai\Exceptions\AgenteSemGuardrailsException;
+use App\Ai\Guardrails\GuardaDeEntrada;
 use App\Ai\Guardrails\GuardrailRegistry;
 use App\Ai\Middleware\BudgetGuardMiddleware;
 use App\Models\AgenteIa;
+use Laravel\Ai\Approvals\Decisions;
 use Laravel\Ai\Contracts\Agent;
+use Laravel\Ai\Contracts\AgentInput;
 use Laravel\Ai\Contracts\HasMiddleware;
+use Laravel\Ai\Contracts\HasStructuredOutput;
+use Laravel\Ai\Enums\Lab;
+use Laravel\Ai\Messages\UserMessage;
 use Laravel\Ai\Promptable;
+use Laravel\Ai\Responses\AgentResponse;
+use Laravel\Ai\Responses\StreamableAgentResponse;
+use Laravel\Ai\Responses\StructuredAgentResponse;
 use RuntimeException;
 use Stringable;
 
@@ -30,7 +39,10 @@ use Stringable;
  */
 abstract class AgenteBase implements Agent, HasMiddleware
 {
-    use Promptable;
+    use Promptable {
+        prompt as protected promptDoSdk;
+        stream as protected streamDoSdk;
+    }
 
     private ?AgenteIa $registro = null;
 
@@ -73,7 +85,72 @@ abstract class AgenteBase implements Agent, HasMiddleware
             );
         }
 
-        return [new BudgetGuardMiddleware, ...GuardrailRegistry::resolver($guardrails)];
+        return [new BudgetGuardMiddleware, ...GuardrailRegistry::resolver($guardrails, $this)];
+    }
+
+    /**
+     * O `prompt()` do SDK, depois das guardas de entrada (ver `guardarEntrada()`).
+     *
+     * @param  array<array-key, mixed>  $attachments
+     * @param  Lab|array<array-key, Lab|string>|string|null  $provider
+     * @return ($this is HasStructuredOutput ? StructuredAgentResponse : AgentResponse)
+     */
+    public function prompt(
+        AgentInput|UserMessage|Decisions|string $prompt,
+        array $attachments = [],
+        Lab|array|string|null $provider = null,
+        ?string $model = null,
+        ?int $timeout = null,
+    ): AgentResponse {
+        return $this->promptDoSdk($this->guardarEntrada($prompt), $attachments, $provider, $model, $timeout);
+    }
+
+    /**
+     * O `stream()` do SDK, depois das guardas de entrada. A recusa acontece aqui, na chamada,
+     * e não no meio da iteração.
+     *
+     * @param  array<array-key, mixed>  $attachments
+     * @param  Lab|array<array-key, Lab|string>|string|null  $provider
+     */
+    public function stream(
+        AgentInput|UserMessage|Decisions|string $prompt,
+        array $attachments = [],
+        Lab|array|string|null $provider = null,
+        ?string $model = null,
+        ?int $timeout = null,
+    ): StreamableAgentResponse {
+        return $this->streamDoSdk($this->guardarEntrada($prompt), $attachments, $provider, $model, $timeout);
+    }
+
+    /**
+     * Aplica, na ordem do `middleware()`, cada `GuardaDeEntrada` à mensagem do usuário: a que
+     * recusa lança, a que redige devolve o texto novo para a seguinte.
+     *
+     * Roda ANTES do `Promptable` porque, desde o laravel/ai 1.0, a memória de conversa grava a
+     * mensagem antes do middleware do agente rodar, e grava também o turno que falhou: julgar
+     * a entrada dentro do pipeline deixaria PII crua e mensagem recusada em
+     * `agent_conversation_messages`. Decisões de aprovação de ferramenta não trazem texto novo
+     * e seguem intocadas.
+     */
+    protected function guardarEntrada(AgentInput|UserMessage|Decisions|string $prompt): AgentInput|UserMessage|Decisions|string
+    {
+        if ($prompt instanceof AgentInput) {
+            $prompt = $prompt->decisions() ?? $prompt->message() ?? $prompt;
+        }
+
+        if (! is_string($prompt) && ! $prompt instanceof UserMessage) {
+            return $prompt;
+        }
+
+        $texto = is_string($prompt) ? $prompt : (string) $prompt->content;
+
+        foreach ($this->middleware() as $guarda) {
+            if ($guarda instanceof GuardaDeEntrada) {
+                $texto = $guarda->inspecionar($texto, $this);
+            }
+        }
+
+        return is_string($prompt) ? $texto : new UserMessage($texto, $prompt->attachments);
     }
 
     /** Agente ativo no catálogo? Quem consome decide a degradação honesta. */

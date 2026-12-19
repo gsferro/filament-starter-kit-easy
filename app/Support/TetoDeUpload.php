@@ -24,7 +24,7 @@ class TetoDeUpload
      * O teto em kilobytes — a unidade que o Filament e o Livewire recebem.
      *
      * `->maxSize()` monta a regra `max:{$size}` do Laravel
-     * (vendor/filament/forms/src/Components/BaseFileUpload.php:413-421), e essa
+     * (vendor/filament/forms/src/Components/BaseFileUpload.php:445-453), e essa
      * regra divide o tamanho do arquivo por 1024
      * (.../Illuminate/Validation/Concerns/ValidatesAttributes.php:2822). O
      * `max:12288` do `temporary_file_upload` do Livewire é KB pelo mesmo motivo.

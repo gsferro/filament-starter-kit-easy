@@ -29,7 +29,7 @@ class TenantHeader
             Header::make()
                 /*
                  * `urlDaLogo()` já confere `Storage::disk('public')->exists()` antes de devolver
-                 * (`app/Models/Tenant.php:urlDaLogo:205`), então não chega `<img>` quebrado aqui.
+                 * (`app/Models/Tenant.php:urlDaLogo:206`), então não chega `<img>` quebrado aqui.
                  * Devolve `null` sem logo, e o slot cai nas iniciais.
                  *
                  * É `asset()`, não `Storage::url()` — logo URL absoluta com esquema http/https, que
@@ -41,7 +41,7 @@ class TenantHeader
                 ->initialsBgColor(fn (Tenant $record): ?array => self::paleta($record))
                 /*
                  * Explícito, e só o nome. Herdado viria "Editar {nome}" de `getTitle()`
-                 * (`vendor/filament/filament/src/Resources/Pages/EditRecord.php:getTitle:307-316`)
+                 * (`vendor/filament/filament/src/Resources/Pages/EditRecord.php:getTitle:375-384`)
                  * — bom para a aba do navegador, que o pacote não toca, redundante no cabeçalho.
                  */
                 ->heading(fn (Tenant $record): string => $record->nome)

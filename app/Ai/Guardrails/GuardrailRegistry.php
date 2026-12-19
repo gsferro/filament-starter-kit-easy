@@ -3,14 +3,18 @@
 namespace App\Ai\Guardrails;
 
 use InvalidArgumentException;
+use Laravel\Ai\Contracts\Agent;
 
 /**
- * Mapa chave-do-catálogo → classe do guardrail (prompt middleware do agente). É o contrato
+ * Mapa chave-do-catálogo → classe do guardrail (middleware do agente). É o contrato
  * estável entre o DADO (`agentes_ia.guardrails`) e o CÓDIGO: o paper declara nomes, o
  * registry resolve classes.
  *
- * Para adicionar um guardrail próprio: crie o middleware (método
- * `handle(AgentPrompt $prompt, Closure $next)`) e registre a chave aqui.
+ * Para adicionar um guardrail próprio, registre a chave aqui e escolha o lado:
+ *  - julga a mensagem do usuário: implemente `GuardaDeEntrada` (`inspecionar()`, uma vez por
+ *    execução, antes da memória de conversa gravar) e use `RepassaOPasso`;
+ *  - age na resposta: `handle(PendingStep $passo, Closure $next)`, que roda a cada passo de
+ *    geração, e receba o agente no construtor (`$agente`).
  */
 final class GuardrailRegistry
 {
@@ -29,18 +33,18 @@ final class GuardrailRegistry
 
     /**
      * Resolve nomes de guardrails em instâncias de middleware (via container, para que as
-     * dependências sejam injetadas). Nome desconhecido → exceção: nunca silencia um
+     * dependências sejam injetadas; o agente vai como parâmetro `$agente` para quem o pede). Nome desconhecido → exceção: nunca silencia um
      * guardrail declarado que não existe (typo no paper viraria agente desprotegido).
      *
      * @param  list<string>  $nomes
      * @return list<object>
      */
-    public static function resolver(array $nomes): array
+    public static function resolver(array $nomes, ?Agent $agente = null): array
     {
-        return array_map(function (string $nome): object {
+        return array_map(function (string $nome) use ($agente): object {
             $classe = self::MAPA[$nome] ?? throw new InvalidArgumentException("Guardrail desconhecido: {$nome}");
 
-            return app($classe);
+            return app($classe, ['agente' => $agente]);
         }, $nomes);
     }
 }

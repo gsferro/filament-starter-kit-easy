@@ -34,6 +34,8 @@ Enforçado por `App\Support\GuardaDoPadraoDeDto` + `tests/Kit/DtoComLaravelDataT
 
 `Panel::getUrl()` é nulo com tenant por domínio e `Panel::getLoginUrl()` é nulo em painel sem `->login()`: nunca passe isso a `redirect()`/`RedirectResponse` (congela a tela ou estoura `TypeError`). Use `Paineis::url($painel)` ou `$painel->getLoginUrl() ?? url($painel->getPath())` — a raiz do painel cai no `route('login')` pelo `redirectGuestsTo` padrão. Origem: `wikis/specs/feat/phpstan-nivel-8/` (ADR-02).
 
+Painel por id é `Paineis::doId($id): Panel`, nunca `Filament::getPanel($id)->…`: desde o Filament 5.12 a fachada anota `?Panel` (o registry sempre devolveu `null` para id que não existe), e o helper falha com `LogicException` nomeando o id. Busca que tolera painel removido (id que sobrou em log) usa `Filament::getPanel($id, isStrict: false)?->…` e trata o nulo.
+
 ## URL pública de arquivo do disco é `asset('storage/'.$caminho)`, nunca `Storage::url()`
 `Storage::disk('public')->url($caminho)` devolve a string **congelada** `APP_URL . '/storage'` de `config/filesystems.php`. `asset()` segue o host do request corrente. Os dois divergem sempre que o host efetivo não é o `APP_URL` — proxy, staging, HTTPS terminado fora, o servidor de teste do `pest-plugin-browser` (`127.0.0.1:porta`) — e aí a `<img>` quebra enquanto o resto da página carrega. Em console os dois são idênticos: **nenhum teste de feature/HTTP discrimina o bug**; só browser test ou um request com `Host` divergente o pega.
 

@@ -708,7 +708,7 @@ it('declara as chaves do login social no .env.example e nos dois READMEs', funct
  * antipadrao, e REPROVOU — porque tres chaves irmas do `config/kit.php` usam exatamente isso
  * (`tenancy.enabled`, `demo`, `hub`) e **nenhuma esta errada**. O `Env::getOption()` do Laravel
  * ja converte "true"/"false"/"(false)"/"null"/"empty" em valor PHP
- * (`vendor/laravel/framework/src/Illuminate/Support/Env.php:240-250`), entao para todo valor
+ * (`vendor/laravel/framework/src/Illuminate/Support/Env.php:246-263`), entao para todo valor
  * documentado no `.env.example` os dois jeitos empatam. A diferenca real e de DIRECAO: "off",
  * "no" e qualquer lixo dao `true` no cast (falha ABERTA) e `false` no `filter_var` (falha
  * FECHADA). E por isso que a chave usa `filter_var` — ela abre superficie publica de OAuth.
