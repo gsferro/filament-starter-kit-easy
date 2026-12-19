@@ -336,7 +336,7 @@ class ConfiguracoesDoKit extends SettingsPage
 
     /**
      * Adia o HTML porque a tela só cresce. Com erro de validação o Filament marca todas as
-     * abas adiadas como carregadas antes do render (InteractsWithSchemas::isDeferredSchemaLoaded())
+     * abas adiadas como carregadas antes do render (InteractsWithSchemas::isLazySchemaLoaded())
      * e a aba do campo em erro fica ativa.
      *
      * @param  array<Component>  $componentes

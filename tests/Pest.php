@@ -435,7 +435,7 @@ function chaveDoCampo(Testable $componente, string $campo): string
  */
 function carregarAba(Testable $componente, string $aba): Testable
 {
-    return $componente->call('loadDeferredSchema', "form.configuracoes.{$aba}");
+    return $componente->call('loadLazySchema', "form.configuracoes.{$aba}");
 }
 
 /**
@@ -448,6 +448,10 @@ function carregarAba(Testable $componente, string $aba): Testable
  * que ESVAZIA a caixa. Este helper lê as duas pontas por fora, para o caso poder afirmar sobre o
  * texto do aviso e ainda chamar `assertNotified()` depois. Usado pelos testes do dock (Kit e Tenancy).
  *
+ * Desde o 5.12 cada entrada vem embrulhada em `{notification, batch}`, com a notificação
+ * serializada; o `decodeEntries()` da própria caixa desembrulha, e a entrada publicada antes
+ * desse formato (a notificação crua) passa como está.
+ *
  * @return list<array<string, mixed>>
  */
 function avisosDoFilament(): array
@@ -458,7 +462,12 @@ function avisosDoFilament(): array
     $publicadas = Cache::store(config('filament.cache_store'))
         ->get('filament:notifications:'.session()->get('filament.notifications.mailbox', ''), []);
 
-    return array_values(array_filter([...(array) $publicadas, ...$pendentes], 'is_array'));
+    $entradas = array_map(
+        static fn (array $entrada): array => array_key_exists('notification', $entrada) ? $entrada : ['notification' => $entrada],
+        array_values(array_filter([...(array) $publicadas, ...$pendentes], 'is_array')),
+    );
+
+    return (fn (array $entradas): array => $this->decodeEntries($entradas))->call($caixa, $entradas);
 }
 
 /** Descarta toda notificação pendente ou publicada — o `session()->forget()` de antes do 5.10. */

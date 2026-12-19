@@ -11,6 +11,7 @@ use App\Filament\Infra\Resources\ComposerReleasePackages\Pages\ListComposerRelea
 use App\Models\User;
 use Database\Seeders\PapeisSeeder;
 use Database\Seeders\ShieldPermissionsSeeder;
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
@@ -1002,6 +1003,16 @@ function consultasAsVisoesL5(): array
     return array_values(array_filter(DB::getQueryLog(), static fn (array $consulta): bool => str_contains(strtolower($consulta['query']), 'remember_table_views')));
 }
 
+/**
+ * O método da página devolve uma Action — o que o `MethodAccess` do Filament barra com 403.
+ */
+function devolveAcao(string $metodo): bool
+{
+    $tipo = (new ReflectionMethod(ListUsers::class, $metodo))->getReturnType();
+
+    return $tipo instanceof ReflectionNamedType && is_a($tipo->getName(), Action::class, true);
+}
+
 it('[CT-80] aliases do pacote não são públicos nem alcançáveis pelo cliente e o nome público é guardado', function (array $c): void {
     ligarVisoesDeTabela($c['visoes']);
     concederVisoesDeTabela('admin');
@@ -1031,6 +1042,13 @@ it('[CT-80] aliases do pacote não são públicos nem alcançáveis pelo cliente
         if ($controle) {
             $tabela->call($c['metodo']);
             expect($tabela->instance()->getTableViews())->toBeEmpty();
+        } elseif (devolveAcao($c['metodo'])) {
+            /*
+             * Desde o Filament 5.12 o `MethodAccess` recusa com 403 todo método que devolve uma
+             * Action, antes de o Livewire conferir se ele é público. A recusa continua; só o
+             * caminho mudou, e o 403 é o que o cliente recebe.
+             */
+            $tabela->call($c['metodo'])->assertForbidden();
         } else {
             expect(fn () => $tabela->call($c['metodo']))
                 ->toThrow(MethodNotFoundException::class);
