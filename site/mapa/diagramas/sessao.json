@@ -195,7 +195,7 @@
       },
       "prova": {
         "arquivo": "app/Http/Controllers/Auth/LoginSocialController.php",
-        "trecho": "session()->put('lockscreen', false);"
+        "trecho": "LockState::unlock();"
       }
     },
     {

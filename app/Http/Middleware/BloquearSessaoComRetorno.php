@@ -25,15 +25,16 @@ use lockscreen\FilamentLockscreen\Http\Middleware\Locker;
  *   é o `Referer` da mesma origem e, sem ele, a raiz do painel — a página anterior, não a pedida.
  *
  * A régua aqui é a do `Redirector::guest()` do Laravel, a do *intended* do login: a URL do GET
- * interceptado, com a query, desde que não espere JSON. Chamada Livewire nem chega a travar — o
- * pacote a passa adiante.
+ * interceptado, com a query, desde que não espere JSON nem seja chamada Livewire. Desde o 3.6 o
+ * pacote também trava a chamada Livewire (antes ela passava com a sessão travada), mas ela é a
+ * requisição de um componente, não uma página: não vira destino.
  *
  * ## Por que "o `$next` não foi chamado" decide
  *
- * Os dois únicos caminhos do `parent::handle()` que não passam a requisição adiante são os dois
- * redirects para a tela de bloqueio — e os dois só existem para GET, então `! $seguiu` já implica
- * GET. Detectar por aí independe do path configurado em `Lockscreen::setUrl()` e do painel — e
- * grava DEPOIS do pacote, que é o que sobrescreve o `Referer` do ramo da sessão já travada.
+ * Os únicos caminhos do `parent::handle()` que não passam a requisição adiante são os redirects para
+ * a tela de bloqueio. Desde o 3.6 eles também pegam a chamada Livewire e o pedido que não é GET (com
+ * 303), e por isso a gravação filtra os dois. Detectar por aí independe do path configurado em
+ * `Lockscreen::setUrl()` e do painel — e grava DEPOIS do pacote, que é o que sobrescreve o `Referer` do ramo da sessão já travada.
  *
  * Quem coloca esta classe no lugar da do pacote é o bind em `AppServiceProvider::register()`: o
  * plugin registra `Locker::class` no `authMiddleware` dos painéis e o pipeline o resolve pelo
@@ -57,12 +58,12 @@ class BloquearSessaoComRetorno extends Locker
         }
 
         /*
-         * O pedido que espera JSON não é destino — mas o ramo da sessão já travada do pacote
+         * O pedido que espera JSON e a chamada Livewire não são destino — mas o ramo da sessão já travada do pacote
          * grava o `Referer` (ou a raiz do painel) ANTES de devolver. Desfazer é
          * a única forma de "não trocar": a página guardada antes volta, ou a chave some.
          * Achado RD-01 (fw-revisor-diff) e CX-01 (Codex) do step 9.
          */
-        if ($request->expectsJson()) {
+        if (! $request->isMethod('GET') || $request->expectsJson() || $this->isLivewireRequest()) {
             if ($guardada === null) {
                 $request->session()->forget('url.intended');
             } else {

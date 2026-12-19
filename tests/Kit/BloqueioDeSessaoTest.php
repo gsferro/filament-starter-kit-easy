@@ -149,7 +149,7 @@ it('destrava com a senha correta e mantém a sessão', function (): void {
 it('tranca sozinha depois do tempo de inatividade', function (): void {
     $this->actingAs(usuarioMaster());
 
-    session(['session_last_activity' => time() - (config('lockscreen.idle_timeout') + 60)]);
+    deixarSessaoOciosa();
 
     $this->get('/admin')->assertRedirect(route('lockscreen.admin.page'));
 
@@ -452,7 +452,7 @@ it('[CT-07] requisição que não é GET navegável não vira destino', function
     $cabecalhos = ['Referer' => url('/admin/shield/roles')];
 
     if ($requisicao === 'json') {
-        session(['session_last_activity' => time() - (config('lockscreen.idle_timeout') + 60)]);
+        deixarSessaoOciosa();
 
         $this->withHeaders($cabecalhos + ['Accept' => 'application/json'])->get('/admin/users');
         $this->flushHeaders();
@@ -567,7 +567,7 @@ it('[CT-23] depois de uma visita real, a trava sem pedido de página vai à raiz
     if ($trava === 'tela') {
         session(['lockscreen' => true]);
     } else {
-        session(['session_last_activity' => time() - (config('lockscreen.idle_timeout') + 60)]);
+        deixarSessaoOciosa();
 
         $this->getJson('/admin/users');
     }

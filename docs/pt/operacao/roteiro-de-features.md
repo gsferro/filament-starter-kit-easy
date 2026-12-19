@@ -233,7 +233,7 @@ accDescr: o orçamento e as guardas de entrada do catálogo rodam na ordem real 
 
 O ledger nasce de um listener de evento, nunca de uma chamada direta:
 `Event::listen([AgentPrompted::class, AgentStreamed::class], RegistrarAiRun::class)`
-(`app/Providers/KitServiceProvider.php:AgentStreamed:524`), e `RegistrarAiRun::handle()` grava em
+(`app/Providers/KitServiceProvider.php:AgentStreamed:521`), e `RegistrarAiRun::handle()` grava em
 `ai_runs` com `status: 'ok'` (`app/Ai/Listeners/RegistrarAiRun.php:AiRun::create:47`) — pedido
 bloqueado por qualquer camada acima **não** chega a esta linha. O widget existe nos painéis que a tela de
 configurações escolher, montado por um render hook global

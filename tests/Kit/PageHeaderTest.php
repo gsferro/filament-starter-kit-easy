@@ -15,6 +15,7 @@ use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Support\Str;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
+use MortalKiller\FilamentPageHeader\Concerns\HasPageHeader;
 use MortalKiller\FilamentPageHeader\PageHeaderPlugin;
 use Spatie\Permission\PermissionRegistrar;
 use Symfony\Component\Finder\Finder;
@@ -544,14 +545,14 @@ it('[CT-48] da uma instancia propria do plugin a cada painel', function (): void
  *
  * É a medição que o `02` declarou em aberto, com o oráculo já fechado em `toBe()` da lista nominal,
  * como o `04` manda. Os cenários irmãos de R6 — CT-21 (`$record` travado), CT-22 (estado do
- * formulário), CT-23 (os nove métodos como ação), CT-24 (argumento tipado) e CT-25
+ * formulário), CT-23 (os métodos públicos do trait como ação), CT-24 (argumento tipado) e CT-25
  * (`data-fph-options` sem PII) — não foram implementados.
  *
  * Fecha o item que o `02` deixou explicitamente **a medir**, em vez de deduzir.
  *
  * O `HasPageHeader` é trait, e método de trait conta como declarado pela classe que o usa
  * (`vendor/livewire/livewire/src/Mechanisms/HandleComponents/HandleComponents.php:570-580`,
- * `Utils::getPublicMethodsDefinedBySubClass`, que só subtrai `render`). Logo os nove métodos
+ * `Utils::getPublicMethodsDefinedBySubClass`, que só subtrai `render`). Logo os métodos
  * públicos do trait viram ação chamável pelo navegador em toda página que o aplica — e um deles
  * devolve o registro.
  *
@@ -760,13 +761,14 @@ it('[EXTRA] serve exatamente a CSS que o vendor traz', function (): void {
 })->group('kit');
 
 /**
- * [CT-23/CT-24] — as NOVE ações que o trait acrescenta ao componente não entregam segredo, e as
- * duas que carregam o registro carregam exatamente o mesmo que `[CT-20]` já trava.
+ * [CT-23/CT-24] — as ações que o trait acrescenta ao componente não entregam segredo, e a que
+ * carrega o registro carrega exatamente o mesmo que `[CT-20]` já trava.
  *
- * `HasPageHeader` acrescenta nove métodos públicos, e método de trait conta como declarado pela
+ * `HasPageHeader` acrescenta métodos públicos (nove até o 2.4, treze no 2.5; a lista sai do
+ * próprio trait por reflexão, para método novo entrar sozinho), e método de trait conta como declarado pela
  * subclasse — o portão do Livewire é `Utils::getPublicMethodsDefinedBySubClass($root)`
  * (`vendor/livewire/livewire/src/Mechanisms/HandleComponents/HandleComponents.php:570`), que só
- * subtrai `render`. Logo os nove viram ação chamável por `$wire.`, em **seis** telas do kit.
+ * subtrai `render`. Logo todos viram ação chamável por `$wire.`, em **seis** telas do kit.
  *
  * ## A auditoria do Blueprint deduziu errado, e este caso é o que mede
  *
@@ -774,14 +776,15 @@ it('[EXTRA] serve exatamente a CSS que o vendor traz', function (): void {
  * parâmetro tipado (`Schema`, `HeaderOptions`) — estourariam `TypeError` ao serem chamados sem
  * argumento, produzindo 500. **Não estouram.** Medido: os três respondem normalmente.
  *
- * E a medição achou o que a dedução não viu: `defaultHeaderSchema` devolve
- * `{"model": {…as 12 chaves…}}` — o registro, serializado. Não é furo: é o MESMO registro que a
+ * E a medição achou o que a dedução não viu: até o 2.4, `defaultHeaderSchema` devolvia
+ * `{"model": {…as 12 chaves…}}` — o registro, serializado (no 2.5 devolve `null`, e só
+ * `getPageHeaderRecord` carrega o registro). Não é furo: é o MESMO registro que a
  * pessoa já está autorizada a ver (`ViewRecord::hydrate():83` reautoriza a cada request) e as
  * MESMAS 12 chaves de `[CT-20]`, sem `password` e sem `remember_token`, que o `$hidden` recorta
  * (`app/Models/User.php:96`).
  *
- * O caso trava as duas pontas: nenhuma das nove entrega segredo, e as duas que carregam registro
- * carregam a lista fechada. Coluna nova no `users`, ou accessor entrando em `$appends`, deixa isto
+ * O caso trava as duas pontas: nenhuma entrega segredo, e a que carrega registro carrega a lista
+ * fechada. Coluna nova no `users`, ou accessor entrando em `$appends`, deixa isto
  * vermelho — que é o momento certo de decidir se ela pode viajar.
  */
 it('[CT-23/CT-24] nao entrega segredo pelas acoes que o trait acrescenta ao componente', function (): void {
@@ -800,15 +803,16 @@ it('[CT-23/CT-24] nao entrega segredo pelas acoes que o trait acrescenta ao comp
         'email_verified_at', 'id', 'name', 'origem', 'updated_at', 'uuid',
     ];
 
-    $osNove = [
-        'headerSchema', 'defaultHeaderSchema', 'getPageHeaderRecord', 'getPageHeaderSchemaClass',
-        'pageHeaderOptions', 'getPageHeaderOptions', 'getPageHeaderComponent', 'pageHeaderIsEnabled',
-        'getHeader',
-    ];
+    $doTrait = array_map(
+        static fn (ReflectionMethod $metodo): string => $metodo->getName(),
+        (new ReflectionClass(HasPageHeader::class))->getMethods(ReflectionMethod::IS_PUBLIC),
+    );
+
+    expect($doTrait)->toContain('getPageHeaderRecord', 'defaultHeaderSchema', 'getHeader');
 
     $comRegistro = 0;
 
-    foreach ($osNove as $metodo) {
+    foreach ($doTrait as $metodo) {
         $retorno = $chamar($metodo);
         $json    = json_encode($retorno, JSON_THROW_ON_ERROR);
 
@@ -834,7 +838,7 @@ it('[CT-23/CT-24] nao entrega segredo pelas acoes que o trait acrescenta ao comp
     }
 
     // Controle de não-vacuidade: se nenhuma devolvesse registro, o laço acima não afirmaria nada.
-    expect($comRegistro)->toBe(2, 'mudou quantas acoes do trait carregam o registro — reavalie');
+    expect($comRegistro)->toBe(1, 'mudou quantas acoes do trait carregam o registro — reavalie');
 })->group('kit');
 
 /*

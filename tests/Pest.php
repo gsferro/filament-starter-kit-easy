@@ -34,6 +34,7 @@ use Filament\Support\Assets\AssetManager;
 use Filament\Support\Colors\Color;
 use Filament\Support\Colors\ColorManager;
 use Filament\Support\Facades\FilamentColor;
+use Filament\Support\View\ViewManager;
 use HoceineEl\QuickActionDock\Livewire\QuickActionDock;
 use HoceineEl\QuickActionDock\Support\DockContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -54,6 +55,7 @@ use Laravel\Ai\Models\Conversation;
 use Laravel\Socialite\Two\User as UsuarioDoProvedor;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use lockscreen\FilamentLockscreen\Support\LockState;
 use PHPUnit\Framework\AssertionFailedError;
 use Psr\Log\LoggerInterface;
 use Sehsah\FilamentRememberTable\Models\TableView;
@@ -1049,9 +1051,17 @@ function duasOrganizacoes(): array
  *   `getUrl('create')` de um resource que não existe ali e o request morre em 500
  *   (`Route [filament.app.resources.agentes-ia.create] not defined`). É o que impede qualquer
  *   cenário de atravessar dois painéis sem esta fronteira.
+ * - Os render hooks do painel: desde o Filament 5.12 `FilamentView::registerRenderHook()` passa
+ *   por `Facade::resolved()`, que pendura um `afterResolving` no container
+ *   (`vendor/filament/support/src/Facades/FilamentView.php:registerRenderHook:30`). Esquecer o
+ *   `FilamentManager` faz o painel bootar de novo no request seguinte e pendurar o segundo; o
+ *   request de verdade nasce sem nenhum. Sem tirar os do boot anterior, cada hook de painel sai
+ *   duplicado. Os hooks registrados fora de painel (providers) ficam.
  */
 function fronteiraDeRequest(): void
 {
+    esquecerHooksDePainel();
+
     app()->forgetInstance(ColorManager::class);
     Facade::clearResolvedInstance(ColorManager::class);
 
@@ -1063,6 +1073,43 @@ function fronteiraDeRequest(): void
     Facade::clearResolvedInstance('filament');
 
     app()->forgetInstance(SpotlightActionRegistry::class);
+}
+
+/**
+ * Tira do container os `afterResolving` do `ViewManager` que o boot dos painéis pendurou, e a
+ * instância que já os recebeu. Ver `fronteiraDeRequest()`.
+ *
+ * O hook de painel é reconhecido pela closure: a mesma que o painel guarda em `$renderHooks`
+ * viaja, dois níveis abaixo, nas variáveis da closure que `Facade::resolved()` registra.
+ */
+function esquecerHooksDePainel(): void
+{
+    $doPainel = [];
+
+    foreach (Filament::getPanels() as $painel) {
+        foreach ((fn (): array => $this->renderHooks)->call($painel) as $hooks) {
+            foreach ($hooks as $hook) {
+                $doPainel[spl_object_id($hook['hook'])] = true;
+            }
+        }
+    }
+
+    $ehDePainel = static function (Closure $callback) use ($doPainel): bool {
+        $interna = (new ReflectionFunction($callback))->getStaticVariables()['callback'] ?? null;
+        $hook    = $interna instanceof Closure ? ((new ReflectionFunction($interna))->getStaticVariables()['hook'] ?? null) : null;
+
+        return $hook instanceof Closure && isset($doPainel[spl_object_id($hook)]);
+    };
+
+    (function () use ($ehDePainel): void {
+        $this->afterResolvingCallbacks[ViewManager::class] = array_values(array_filter(
+            $this->afterResolvingCallbacks[ViewManager::class] ?? [],
+            static fn (Closure $callback): bool => ! $ehDePainel($callback),
+        ));
+    })->call(app());
+
+    app()->forgetInstance(ViewManager::class);
+    Facade::clearResolvedInstance(ViewManager::class);
 }
 
 /**
@@ -2988,12 +3035,26 @@ function travadaPorInatividadeAoPedir(string $url, array $cabecalhos = [], ?User
         $teste->actingAs($usuario);
     }
 
-    session(['session_last_activity' => time() - (config('lockscreen.idle_timeout') + 60)]);
+    deixarSessaoOciosa();
 
     $painel = explode('/', ltrim((string) parse_url($url, PHP_URL_PATH), '/'))[0];
 
     $teste->withHeaders($cabecalhos)->get($url)->assertRedirect(route("lockscreen.{$painel}.page"));
     $teste->flushHeaders();
+}
+
+/**
+ * A última atividade da sessão de quem está autenticado, recuada para além do `idle_timeout`.
+ *
+ * Desde o lockscreen 3.6 a atividade mora numa chave por guard e usuário (`LockState::activityKey()`),
+ * que toda visita renova; a chave antiga `session_last_activity` só vale para sessão sem a nova.
+ * As duas, para o caso valer antes e depois da primeira visita.
+ */
+function deixarSessaoOciosa(): void
+{
+    $ocioso = time() - (config('lockscreen.idle_timeout') + 60);
+
+    session(['session_last_activity' => $ocioso, LockState::activityKey() => $ocioso]);
 }
 
 /** A senha digitada na tela de bloqueio do painel (componente), já com a ação `authenticate` chamada. */

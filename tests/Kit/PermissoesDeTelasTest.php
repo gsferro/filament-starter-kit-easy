@@ -380,7 +380,7 @@ it('nega a tela de pacote a quem não tem a permissão, tendo ela sido revogada 
  * O arranjo é o que faz o caso discriminar: papel `infra` REAL, com todas as permissões de tela de
  * pacote revogadas. Assim `canAccessPanel()` continua valendo (usuário sem papel levaria 403 na
  * porta do painel e o caso mediria a porta) e o gate `command-center:access`, que é
- * `temPapelDoPainel('infra')` (`app/Providers/KitServiceProvider.php:173`), continua passando —
+ * `temPapelDoPainel('infra')` (`app/Providers/KitServiceProvider.php:172`), continua passando —
  * que é exatamente por que as três da Central seguem abrindo.
  *
  * **Este caso fica vermelho em dois eventos, e os dois são o que se quer saber:**
