@@ -2922,7 +2922,7 @@ it('[CT-90] o destino do link, a fila e quem dispara o lembrete desenhados são 
     });
 
     $codigo = codigoSemComentario((string) file_get_contents(app_path('Notifications/ConviteDeAcesso.php')));
-    expect($codigo)->toContain("Filament::getPanel('app')->route('auth.register'");
+    expect($codigo)->toContain("Paineis::doId('app')->route('auth.register'");
 
     $codigoLembrar = codigoSemComentario((string) file_get_contents(base_path('routes/console.php')));
     expect($codigoLembrar)->toContain('kit:convites-lembrar');

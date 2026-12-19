@@ -217,7 +217,7 @@ it('abre a sessão de 2FA com código de recuperação e consome o código', fun
  * CT-09 — o aceite de convite espelhado.
  *
  * Precisa de convite VÁLIDO na query string: sem ele `RegistroPorConvite::recusar()` manda
- * para o login (`app/Filament/Pages/Auth/RegistroPorConvite.php:200-255`) e o caso mediria a
+ * para o login (`app/Filament/Pages/Auth/RegistroPorConvite.php:200-256`) e o caso mediria a
  * tela de login — ficando verde com o eixo errado.
  *
  * O convite é montado inline, e não por helper: `.ai/rules/testes.md` manda que helper usado

@@ -6,6 +6,7 @@ use App\Data\Convite\ResultadoDoConviteEmMassaData;
 use App\Notifications\ConviteDeAcesso;
 use App\Support\ContextoDePapeis;
 use App\Support\EmailComMais;
+use App\Support\Paineis;
 use App\Traits\AuditsFillables;
 use App\Traits\ModeloCacheavel;
 use App\Traits\TemUuid;
@@ -561,7 +562,7 @@ class Convite extends Model implements Auditable
     public static function pendentesPara(?User $user): Builder
     {
         $query = static::query()
-            ->withoutGlobalScope(Filament::getPanel('app')->getTenancyScopeName())
+            ->withoutGlobalScope(Paineis::doId('app')->getTenancyScopeName())
             ->pendentes();
 
         return $user instanceof User

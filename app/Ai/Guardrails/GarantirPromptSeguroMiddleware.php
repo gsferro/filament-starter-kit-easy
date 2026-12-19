@@ -8,7 +8,6 @@ use App\Ai\Exceptions\PromptInjecaoBloqueadaException;
 use App\Data\Ia\VeredictoDoGuardrailData;
 use Illuminate\Support\Facades\Log;
 use Laravel\Ai\Contracts\Agent;
-use Laravel\Ai\Responses\StructuredAgentResponse;
 use Throwable;
 
 /**
@@ -75,7 +74,7 @@ final class GarantirPromptSeguroMiddleware implements GuardaDeEntrada
             // o provider ignorou o structured output, `structured` vem vazio
             // (`vendor/laravel/ai/src/Providers/Concerns/GeneratesText.php:94-100`). Sem veredito confiável,
             // segue sem opinião em vez de adivinhar o rótulo.
-            if ($resposta instanceof StructuredAgentResponse && $resposta->structured !== []) {
+            if ($resposta->structured !== []) {
                 return VeredictoDoGuardrailData::de($resposta);
             }
 

@@ -11,11 +11,13 @@ use Laravel\Ai\Approvals\Decisions;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\AgentInput;
 use Laravel\Ai\Contracts\HasMiddleware;
+use Laravel\Ai\Contracts\HasStructuredOutput;
 use Laravel\Ai\Enums\Lab;
 use Laravel\Ai\Messages\UserMessage;
 use Laravel\Ai\Promptable;
 use Laravel\Ai\Responses\AgentResponse;
 use Laravel\Ai\Responses\StreamableAgentResponse;
+use Laravel\Ai\Responses\StructuredAgentResponse;
 use RuntimeException;
 use Stringable;
 
@@ -88,6 +90,10 @@ abstract class AgenteBase implements Agent, HasMiddleware
 
     /**
      * O `prompt()` do SDK, depois das guardas de entrada (ver `guardarEntrada()`).
+     *
+     * @param  array<array-key, mixed>  $attachments
+     * @param  Lab|array<array-key, Lab|string>|string|null  $provider
+     * @return ($this is HasStructuredOutput ? StructuredAgentResponse : AgentResponse)
      */
     public function prompt(
         AgentInput|UserMessage|Decisions|string $prompt,
@@ -102,6 +108,9 @@ abstract class AgenteBase implements Agent, HasMiddleware
     /**
      * O `stream()` do SDK, depois das guardas de entrada. A recusa acontece aqui, na chamada,
      * e não no meio da iteração.
+     *
+     * @param  array<array-key, mixed>  $attachments
+     * @param  Lab|array<array-key, Lab|string>|string|null  $provider
      */
     public function stream(
         AgentInput|UserMessage|Decisions|string $prompt,

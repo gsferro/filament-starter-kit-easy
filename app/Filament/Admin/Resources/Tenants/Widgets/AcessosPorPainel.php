@@ -90,10 +90,9 @@ class AcessosPorPainel extends BreakdownWidget
     /**
      * A fatia de um painel — ou a dos acessos que nasceram antes do carimbo.
      *
-     * `Filament::getPanel($id, isStrict: false)` e o `isStrict` **não é opcional**: a assinatura é
-     * `getPanel(?string $id = null, bool $isStrict = true)` (`FilamentManager.php:372`) e o
-     * default LANÇA quando o id não existe. Id de painel que sobrou no log depois de o painel ser
-     * removido derrubaria o widget inteiro.
+     * `Filament::getPanel($id, isStrict: false)` devolve `null` para id que não existe: é o caso do
+     * id de painel que sobrou no log depois de o painel ser removido, que vira a fatia de aviso em
+     * vez de derrubar o widget inteiro.
      */
     private function fatia(mixed $painel, int $acessos): BreakdownItem
     {
@@ -103,11 +102,7 @@ class AcessosPorPainel extends BreakdownWidget
                 ->description('Acessos anteriores ao carimbo — o painel não é inferível');
         }
 
-        $registrado = rescue(
-            fn (): string => Filament::getPanel($painel, isStrict: false)->getId(),
-            null,
-            report: false,
-        );
+        $registrado = Filament::getPanel($painel, isStrict: false)?->getId();
 
         return BreakdownItem::make($registrado ?? $painel, $acessos)
             ->color($registrado === null ? 'warning' : 'primary')

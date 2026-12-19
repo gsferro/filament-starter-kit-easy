@@ -177,11 +177,11 @@ O widget entra em duas fases: `enviar()` valida a pergunta (até 2000 caracteres
 pelo agente. A ordem é a do catálogo `agentes_ia.guardrails`, resolvida por `GuardrailRegistry::MAPA`
 (`app/Ai/Guardrails/GuardrailRegistry.php:MAPA:27-31`) e semeada por
 `database/seeders/AssistenteSeeder.php:guardrails:39`, com `BudgetGuardMiddleware` primeiro
-(`app/Ai/Agents/AgenteBase.php:middleware:76`) e `AiAuditMiddleware` por último
+(`app/Ai/Agents/AgenteBase.php:middleware:78`) e `AiAuditMiddleware` por último
 (`app/Ai/Agents/Assistente.php:middleware:61`). As guardas que julgam a mensagem (orçamento, regex,
 classificador e redator de PII) rodam no `AgenteBase::stream()`, **antes** de o SDK receber o pedido
-(`app/Ai/Agents/AgenteBase.php:guardarEntrada:126`): o `RememberConversation` que o SDK põe por fora do
-pipeline (`vendor/laravel/ai/src/Providers/Concerns/GeneratesText.php:RememberConversation::appliesTo:162`)
+(`app/Ai/Agents/AgenteBase.php:guardarEntrada:135`): o `RememberConversation` que o SDK põe por fora do
+pipeline (`vendor/laravel/ai/src/Providers/Concerns/StreamsText.php:111`)
 grava a mensagem antes do middleware do agente e grava também o turno que falha, então ele só vê a
 mensagem já aprovada e redigida. O filtro de saída e a auditoria rodam a cada passo de geração.
 

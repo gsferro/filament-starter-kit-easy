@@ -414,7 +414,7 @@
       },
       "prova": {
         "arquivo": "app/Notifications/ConviteDeAcesso.php",
-        "trecho": "return Filament::getPanel('app')->route('auth.register', ['token' => $this->token]);"
+        "trecho": "return Paineis::doId('app')->route('auth.register', ['token' => $this->token]);"
       }
     },
     {

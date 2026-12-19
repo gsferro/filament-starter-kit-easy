@@ -53,7 +53,7 @@ use Spatie\Permission\Traits\HasRoles;
  *
  * O que o contrato NÃO faz, e é o que permitiu ligá-lo sem quebrar o convite: ele não dispara
  * e-mail sozinho. `Register::sendEmailVerificationNotification()` retorna cedo para quem já tem
- * o endereço validado (`Register.php:167-169`), e `Convite::aceitar()` grava `email_verified_at`
+ * o endereço validado (`Register.php:183-185`), e `Convite::aceitar()` grava `email_verified_at`
  * de propósito (`Convite.php:591`) — o token já provou posse do endereço. Convidado nasce
  * validado, vendor pula o envio.
  */
@@ -598,7 +598,7 @@ class User extends Authenticatable implements Auditable, FilamentUser, HasAvatar
          * na linha acima — a mesma tela não conserta o que acabou de fazer.
          *
          * Cada organização do usuário recebe o papel no contexto dela. É o que `Convite`
-         * já fazia por `contextoDoPapel()` (`app/Models/Convite.php:785-789`) e o que
+         * já fazia por `contextoDoPapel()` (`app/Models/Convite.php:786-790`) e o que
          * `RegistroAberto::atribuirPapel()` faz no cadastro. Sem tenancy, `contextos()`
          * devolve só o global, e o spatie ignora o team quando a flag está desligada.
          */

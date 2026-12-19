@@ -175,11 +175,11 @@ The widget works in two phases: `enviar()` validates the question (up to 2000 ch
 through the agent. The order comes from the `agentes_ia.guardrails` catalog, resolved by
 `GuardrailRegistry::MAPA` (`app/Ai/Guardrails/GuardrailRegistry.php:MAPA:27-31`) and seeded by
 `database/seeders/AssistenteSeeder.php:guardrails:39`, with `BudgetGuardMiddleware` first
-(`app/Ai/Agents/AgenteBase.php:middleware:76`) and `AiAuditMiddleware` last
+(`app/Ai/Agents/AgenteBase.php:middleware:78`) and `AiAuditMiddleware` last
 (`app/Ai/Agents/Assistente.php:middleware:61`). The guards that judge the message (budget, regex,
 classifier and PII redactor) run in `AgenteBase::stream()`, **before** the SDK gets the request
-(`app/Ai/Agents/AgenteBase.php:guardarEntrada:126`): the `RememberConversation` the SDK puts outside
-the pipeline (`vendor/laravel/ai/src/Providers/Concerns/GeneratesText.php:RememberConversation::appliesTo:162`)
+(`app/Ai/Agents/AgenteBase.php:guardarEntrada:135`): the `RememberConversation` the SDK puts outside
+the pipeline (`vendor/laravel/ai/src/Providers/Concerns/StreamsText.php:111`)
 stores the message before the agent middleware and also stores a failed turn, so it only sees the
 message already approved and redacted. The output filter and the audit run on every generation step.
 

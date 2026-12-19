@@ -104,7 +104,7 @@ class RegistroAberto
             return route('cadastro', $query);
         }
 
-        return (string) Filament::getPanel('app')->getRegistrationUrl($query);
+        return (string) Paineis::doId('app')->getRegistrationUrl($query);
     }
 
     /**

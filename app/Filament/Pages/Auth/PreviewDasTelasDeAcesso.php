@@ -10,6 +10,7 @@ use App\Filament\Concerns\VesteAparenciaDasTelas;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\AparenciaDasTelasDeAcesso;
+use App\Support\Paineis;
 use Caresome\FilamentAuthDesigner\Concerns\HasAuthDesignerLayout;
 use Caresome\FilamentAuthDesigner\Data\AuthDesignerConfig;
 use Filament\Facades\Filament;
@@ -246,7 +247,7 @@ class PreviewDasTelasDeAcesso extends SimplePage
          * QA-01 do quality gate, ciclo 1.
          */
         $usuario = auth()->user();
-        if (! $usuario instanceof User || ! $usuario->canAccessPanel(Filament::getPanel('admin'))) {
+        if (! $usuario instanceof User || ! $usuario->canAccessPanel(Paineis::doId('admin'))) {
             return false;
         }
 

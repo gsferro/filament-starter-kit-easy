@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Paineis;
 use App\Traits\AuditsFillables;
 use App\Traits\TemUuid;
 use Database\Factories\TenantFactory;
@@ -182,7 +183,7 @@ class Tenant extends Model implements Auditable, HasCurrentTenantLabel, HasName
      */
     public function urlDoPainel(): ?string
     {
-        $painel = Filament::getPanel('app');
+        $painel = Paineis::doId('app');
 
         if (! $painel->hasTenancy()) {
             return null;

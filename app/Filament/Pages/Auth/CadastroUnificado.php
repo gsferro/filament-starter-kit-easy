@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Auth;
 use App\Models\User;
 use App\Support\ConfiguracaoDoLogin;
 use App\Support\DestinoAposLogin;
+use App\Support\Paineis;
 use Filament\Facades\Filament;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
@@ -30,7 +31,7 @@ class CadastroUnificado extends RegistroPorConvite
     {
         if (! ConfiguracaoDoLogin::unificado()) {
             throw new HttpResponseException(new RedirectResponse(
-                Filament::getPanel('app')->getRegistrationUrl(request()->query()) ?? url('/'),
+                Paineis::doId('app')->getRegistrationUrl(request()->query()) ?? url('/'),
             ));
         }
 

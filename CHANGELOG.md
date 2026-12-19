@@ -28,6 +28,10 @@ versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Atualizando
 
+- **Antes do `kit:update`**, suba as dependências que o código novo exige:
+  `composer require "laravel/ai:^1.3" "fomvasss/laravel-ai-tasks:^3.39"` e um `composer update` (o `kit:update`
+  não mexe no seu `composer.json`; sem isso o agente quebra com `TypeError` no middleware). Depois do
+  `kit:update`, rode `php artisan filament:assets` (o Filament 5.12 traz assets novos).
 - **Rode `php artisan migrate`**: `upgrade_agent_conversation_messages_to_steps` (o backfill do guia oficial do
   laravel/ai 1.0: `tool_calls`/`tool_results` viram `steps`, `approval_state` vira `status`; aprovação de
   ferramenta pendente de antes da migração se perde) e `add_cost_rates_to_ai_runs_table`. A

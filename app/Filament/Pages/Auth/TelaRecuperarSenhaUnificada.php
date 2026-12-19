@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Auth;
 use App\Models\User;
 use App\Support\ConfiguracaoDoLogin;
 use App\Support\DestinoAposLogin;
+use App\Support\Paineis;
 use Filament\Facades\Filament;
 use Filament\Panel;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -32,7 +33,7 @@ class TelaRecuperarSenhaUnificada extends TelaRecuperarSenha
     {
         if (! ConfiguracaoDoLogin::unificado()) {
             throw new HttpResponseException(new RedirectResponse(
-                Filament::getPanel('app')->getRequestPasswordResetUrl() ?? url('/'),
+                Paineis::doId('app')->getRequestPasswordResetUrl() ?? url('/'),
             ));
         }
 

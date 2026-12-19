@@ -781,7 +781,7 @@ final class LoginSocialController extends Controller
         $id = $this->painelDoContexto();
 
         return $id !== null && array_key_exists($id, Paineis::opcoes())
-            ? Filament::getPanel($id)
+            ? Paineis::doId($id)
             : Filament::getDefaultPanel();
     }
 

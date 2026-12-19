@@ -3,7 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Convite;
-use Filament\Facades\Filament;
+use App\Support\Paineis;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -99,6 +99,6 @@ class ConviteDeAcesso extends Notification implements ShouldQueue
      */
     private function url(): string
     {
-        return Filament::getPanel('app')->route('auth.register', ['token' => $this->token]);
+        return Paineis::doId('app')->route('auth.register', ['token' => $this->token]);
     }
 }
