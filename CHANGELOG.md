@@ -12,6 +12,9 @@ versionamento [SemVer](https://semver.org/lang/pt-BR/).
   de tenant por padrão) e `composer update` dos demais pacotes com aviso. Os seis pacotes abandonados da era
   laravel-lang 6 continuam listados (`--abandoned=report`), sem vulnerabilidade.
 - O CI roda `composer audit --locked --abandoned=report` e falha com advisory novo.
+- Pisos do `composer.json` acima das versões com advisory: `filament/filament` `^5.12.1`,
+  `marjose123/filament-lockscreen` `^3.6` (contornos da trava por chamada Livewire e por caminho do painel) e
+  `hoceineel/filament-quick-action-dock` `^0.2.1`.
 
 ### Alterado
 
@@ -25,18 +28,29 @@ versionamento [SemVer](https://semver.org/lang/pt-BR/).
 - `ai_runs.tokens_in` grava só a entrada não cacheada, como o próprio ai-tasks (o `inputTokens` do 1.x inclui o
   cache), e o custo usa a tarifa do modelo.
 - Comentários e citações de vendor atualizados para o Filament 5.12, o filament-lockscreen 3.6 e o Laravel 13.48.
+- Bloqueio de sessão no lockscreen 3.6: a trava passou a ter chave por guard e usuário, e o pacote agora trava
+  também a chamada Livewire e o pedido que não é GET. O desbloqueio pelo login social usa `LockState::unlock()` (só
+  zerar a chave antiga deixava a sessão travada), e a página guardada para a volta ignora chamada Livewire e
+  pedido que não é GET.
+- Dock: o `hoceineel/filament-quick-action-dock` 0.2.1 já mede a altura pela área visível, e a cópia corrigida
+  do bundle (`public/js/kit/quick-action-dock.js`) saiu, com `DockDeAtalhos::servirScriptCorrigido()`.
+- Dashboard dinâmico 1.2: o dashboard pessoal de quem é excluído fica na exclusão lógica (a restauração o
+  devolve) e só sai na definitiva. Revê o ADR-07 de `status-e-exclusao-logica-de-usuario`.
 
 ### Atualizando
 
 - **Antes do `kit:update`**, suba as dependências que o código novo exige:
-  `composer require "laravel/ai:^1.3" "fomvasss/laravel-ai-tasks:^3.39"` e um `composer update` (o `kit:update`
-  não mexe no seu `composer.json`; sem isso o agente quebra com `TypeError` no middleware). Depois do
+  `composer require "laravel/ai:^1.3" "fomvasss/laravel-ai-tasks:^3.39" "filament/filament:^5.12.1"
+  "marjose123/filament-lockscreen:^3.6" "hoceineel/filament-quick-action-dock:^0.2.1"` e um `composer update` (o `kit:update`
+  não mexe no seu `composer.json`; sem isso o agente quebra com `TypeError` no middleware e o login social
+  com `Class "LockState" not found`). Depois do
   `kit:update`, rode `php artisan filament:assets` (o Filament 5.12 traz assets novos).
 - **Rode `php artisan migrate`**: `upgrade_agent_conversation_messages_to_steps` (o backfill do guia oficial do
   laravel/ai 1.0: `tool_calls`/`tool_results` viram `steps`, `approval_state` vira `status`; aprovação de
   ferramenta pendente de antes da migração se perde) e `add_cost_rates_to_ai_runs_table`. A
   `add_user_id_to_ai_runs_table` do ai-tasks fica de fora de propósito: o `ai_runs` guarda o identificador solto
   (RD-06), e o pacote trata a coluna como opcional.
+- O `public/js/kit/quick-action-dock.js` que um `kit:update` anterior trouxe não é mais servido: pode apagar.
 - Provider Bedrock: o SDK da AWS saiu das dependências do laravel/ai; quem usa roda
   `composer require aws/aws-sdk-php`.
 - Guardrail próprio: o que julga a mensagem implementa `GuardaDeEntrada` (`inspecionar()`) e usa `RepassaOPasso`;
