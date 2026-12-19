@@ -46,7 +46,7 @@ use Spatie\Permission\Traits\HasRoles;
  * `->emailVerification(…, isRequired: true)`, e só o /app o liga, e só quando
  * `RegistroAberto::exigirVerificacaoDeEmail()`. Sem o contrato, porém, a tela de confirmação
  * responde 500 — `EmailVerificationPrompt::getVerifiable()` declara retorno `MustVerifyEmail`
- * (`vendor/filament/filament/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php:36-43`)
+ * (`vendor/filament/filament/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php:49-56`)
  * — e o middleware do Laravel não barra ninguém
  * (`Illuminate/Auth/Middleware/EnsureEmailIsVerified.php:32-40`). Era o passo 1 dos três que o
  * `AppPanelProvider` deixou escritos em comentário.
@@ -75,7 +75,7 @@ class User extends Authenticatable implements Auditable, FilamentUser, HasAvatar
      *
      * `Recyclable` é o que faz a Lixeira do /infra (`promethys/revive`) enxergar a exclusão: a
      * tela lista `recycle_bin_items`, e quem grava a linha ali é o evento `deleted` desta trait
-     * (`vendor/promethys/revive/src/Concerns/Recyclable.php:29-45`). `SoftDeletes` sozinho é
+     * (`vendor/promethys/revive/src/Concerns/Recyclable.php:19-35`). `SoftDeletes` sozinho é
      * exclusão sem tela para desfazer. Guarda: `tests/Kit/LixeiraTest.php`.
      *
      * Ela sobrescreve `booted()` — uma `booted()` futura nesta classe precisa chamar a da trait.

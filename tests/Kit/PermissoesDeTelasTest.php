@@ -19,7 +19,7 @@ use Spatie\Permission\PermissionRegistrar;
  * O que estes casos medem não é "existe permissão" — isso o Shield já fazia, e é o que tornava o
  * buraco invisível: `View:Pulse` estava no banco, aparecia como checkbox em `/admin/shield/roles`, e
  * desmarcá-la não mudava nada, porque o `canAccess()` default do Filament é `return true`
- * (`vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php:17-24`).
+ * (`vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php:22-29`).
  *
  * O par é sempre o mesmo: quem TEM a permissão entra, quem NÃO tem toma 403 — e o segundo lado é
  * arranjado revogando a permissão do papel real (`semAPermissao()`), nunca criando papel vazio, que

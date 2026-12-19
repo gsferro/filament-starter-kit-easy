@@ -90,7 +90,7 @@ it('[CT-19] com a tenancy desligada a listagem de organizacoes nao abre', functi
  * `?tenant={uuid}`, raciocinando que sem tenancy a rota não teria o parâmetro `{tenant}` e que o
  * modelo viraria query string. **Medido em 2026-09-21: não vira**, e o raciocínio errou o RAMO.
  *
- * `HasRoutes::getUrl()` (`vendor/filament/filament/src/Panel/Concerns/HasRoutes.php:getUrl:170`)
+ * `HasRoutes::getUrl()` (`vendor/filament/filament/src/Panel/Concerns/HasRoutes.php:getUrl:187`)
  * só passaria por `route()` se `Route::has('filament.app.home')` fosse verdade — e sem tenancy
  * essa rota não é registrada. Ele cai no ramo seguinte, `:194`, que monta o endereço por
  * **concatenação de string**, usando `$tenant->getRouteKey()` porque não há `slugAttribute`

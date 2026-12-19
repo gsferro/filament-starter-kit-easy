@@ -1981,7 +1981,7 @@ function saidaDoKitInfo(): string
  * `Organizações` + `3 cadastrada` (idem) reprovaram sem defeito nenhum no comando.
  *
  * Desde o 13.46 o `FakeBufferedOutput` tira da lista toda substring que a linha contém
- * (`vendor/laravel/framework/src/Illuminate/Testing/Console/FakeBufferedOutput.php:doWrite:64`), e
+ * (`vendor/laravel/framework/src/Illuminate/Testing/Console/FakeBufferedOutput.php:doWrite:67`), e
  * esse motivo deixou de existir. O primeiro basta para manter o oráculo na linha.
  */
 function linhaDoKitInfo(string $saida, string $rotulo): string
@@ -2303,7 +2303,7 @@ const RECORTE_DO_RECADO = '~<(?P<tag>[a-z]+)[^>]*class=[\x22\x27][^\x22\x27]*fi-
  *
  * ## Dois layouts, dois anchors — medido, não suposto
  *
- * Nos painéis autenticados (`vendor/filament/filament/resources/views/components/layout/index.blade.php:126`)
+ * Nos painéis autenticados (`vendor/filament/filament/resources/views/components/layout/index.blade.php:131`)
  * o hook `FOOTER` é emitido depois do fechamento do `</main>`, e o trecho posterior ao último
  * `</main>` contém o rodapé sem topbar nem conteúdo.
  *

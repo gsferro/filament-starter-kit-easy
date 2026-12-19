@@ -21,7 +21,7 @@ use Spatie\Permission\Models\Permission;
  * `vendor/filament/actions/src/Concerns/CanBeAuthorized.php:16-21` — *"Authorization defaults to
  * `null` (allowed for all users)"* — e o `resolveIsAuthorized()` (`:106-107`) converte `null` em
  * permitido. Nem a Action NATIVA está coberta quando vive num RelationManager
- * (`vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php:348-353`).
+ * (`vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php:385-391`).
  *
  * O que vive aqui: `reenviar` (painel /admin, single-tenant), a matriz papel × permissão, a
  * selecionabilidade na tela de papéis, o recorte de painel das custom permissions, o inventário de

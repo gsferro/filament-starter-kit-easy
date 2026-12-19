@@ -79,8 +79,8 @@ it('traduz os papéis do kit em vez de derivar da chave', function (string $chav
  * usuários e na barra de usuários por papel — duas telas acima e abaixo uma da outra.
  *
  * **Por componente, e não por `GET /admin`.** A primeira versão deste caso visitava o
- * dashboard e falhou: `CanBeLazy::$isLazy` é `true` por default no Filament
- * (`vendor/filament/support/src/Concerns/CanBeLazy.php:9`), então widget de painel renderiza
+ * dashboard e falhou: widget é lazy por default no Filament (`CanBeLazyLoaded::$isLazy`,
+ * `vendor/filament/support/src/Concerns/CanBeLazyLoaded.php:17`), então widget de painel renderiza
  * como placeholder Livewire e o conteúdo dele NÃO está no HTML da página. O caso media o
  * esqueleto — a mesma armadilha que `.ai/rules/testes.md` registra para tabela sem
  * `->loadTable()`. E note o modo de falhar: se o `assertDontSee` da chave fosse a única

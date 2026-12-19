@@ -9,7 +9,7 @@
 
     Por que a propriedade, e não um `aria-label` escrito à mão: é o próprio componente do
     Filament que a converte em atributo, com escape
-    (`vendor/filament/support/resources/views/components/icon-button.blade.php:85`). E na
+    (`vendor/filament/support/resources/views/components/icon-button.blade.php:87`). E na
     linha 94 do mesmo arquivo o `title` sai nulo quando existe tooltip, então não há rótulo
     duplicado.
 

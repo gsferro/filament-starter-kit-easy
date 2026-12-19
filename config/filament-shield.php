@@ -282,7 +282,7 @@ return [
              * As três do `UsersRelationManager`. Duas delas são Action NATIVA, e é o ponto:
              * `AttachAction`/`DetachAction` em RelationManager só checam `isReadOnly()`, sem
              * policy — o vendor diz isso em comentário em
-             * `vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php:348-353`,
+             * `vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php:385-391`,
              * e o arm do `match` em `:359` confirma. A linha do pivot `tenant_user` que elas criam é
              * exatamente o que `User::canAccessTenant()` consulta para liberar `/app/{slug}`.
              *

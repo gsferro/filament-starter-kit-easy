@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\Log;
  * "Action nativa já consulta a policy do model" vale em Resource e em Page de Resource. **Em
  * RelationManager não vale**, e o vendor diz isso em comentário:
  *
- * > `vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php:348-353`
+ * > `vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php:385-391`
  * > *"Security: `AssociateAction`, `AttachAction`, `DetachAction`, and `DissociateAction` only check
  * > `isReadOnly()` — they do not check specific policy methods."*
  *

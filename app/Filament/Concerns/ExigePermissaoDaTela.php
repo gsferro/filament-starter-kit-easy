@@ -13,7 +13,7 @@ use BezhanSalleh\FilamentShield\Traits\HasPageShield;
  * `PapeisSeeder` já a **entregava** ao papel do painel, e a tela de papéis já a mostrava como
  * checkbox. O que faltava era alguém **consultá-la**: o default do Filament é permissivo, e o
  * próprio vendor diz isso em comentário —
- * `vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php:17-24` retorna `true` com a
+ * `vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php:22-29` retorna `true` com a
  * nota *"Security: Custom pages default to allowing access for all authenticated panel users."*
  * Desmarcar o checkbox não mudava nada.
  *
@@ -35,7 +35,7 @@ use BezhanSalleh\FilamentShield\Traits\HasPageShield;
  * consulta a NOSSA `canAccess()` — o item de menu some junto com o acesso, em vez de aparecer e dar
  * 403 no clique. Não é a redundância que `.ai/rules/filament.md` proíbe: a rule fala de escrever
  * `shouldRegisterNavigation()` **à mão** numa Page, o que continua desnecessário porque
- * `Page::registerNavigationItems()` já retorna cedo (`vendor/filament/filament/src/Pages/Page.php:133-135`).
+ * `Page::registerNavigationItems()` já retorna cedo (`vendor/filament/filament/src/Pages/Page.php:137-139`).
  *
  * ## Fail-open herdado, e por que ele fica
  *

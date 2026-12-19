@@ -41,7 +41,7 @@ class TenantHeader
                 ->initialsBgColor(fn (Tenant $record): ?array => self::paleta($record))
                 /*
                  * Explícito, e só o nome. Herdado viria "Editar {nome}" de `getTitle()`
-                 * (`vendor/filament/filament/src/Resources/Pages/EditRecord.php:getTitle:307-316`)
+                 * (`vendor/filament/filament/src/Resources/Pages/EditRecord.php:getTitle:375-384`)
                  * — bom para a aba do navegador, que o pacote não toca, redundante no cabeçalho.
                  */
                 ->heading(fn (Tenant $record): string => $record->nome)

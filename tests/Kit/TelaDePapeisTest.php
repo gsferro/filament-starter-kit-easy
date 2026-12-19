@@ -62,7 +62,7 @@ it('apresenta o recurso de papeis com o termo do kit', function (): void {
  *
  * `getRecordTitle()` é o que alimenta breadcrumb, título da tela de edição e resultado da
  * busca global. O default do Filament devolve o atributo cru
- * (`vendor/filament/filament/src/Resources/Resource/Concerns/HasLabels.php:105-108`), e é
+ * (`vendor/filament/filament/src/Resources/Resource/Concerns/HasLabels.php:110-126`), e é
  * por isso que o breadcrumb dizia `panel_user`.
  *
  * A linha `auditor` está no dataset de propósito: é o caso em que `Str::headline()` devolve
@@ -325,7 +325,7 @@ it('aceita qualquer guard configurado na aplicacao', function (): void {
  * CT-19 — guard fora da lista é recusado, e nada é gravado.
  *
  * O `Select` do Filament valida no SERVIDOR sozinho, e é isso que este caso prova:
- * `Select::getInValidationRuleValues()` (`vendor/filament/forms/src/Components/Select.php:1742-1774`)
+ * `Select::getInValidationRuleValues()` (`vendor/filament/forms/src/Components/Select.php:1848-1893`)
  * devolve `[]` quando o state não casa com nenhuma opção, e
  * `CanBeValidated::getInValidationRule()` (`:808-815`) transforma isso em `Rule::in([])`, que
  * reprova qualquer valor. Um `->in()` nosso no campo SOBRESCREVERIA essa lógica por uma pior

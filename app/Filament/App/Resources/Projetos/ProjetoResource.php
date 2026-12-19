@@ -157,7 +157,7 @@ class ProjetoResource extends Resource
                  *
                  * ⚠️ O `Closure` vem DENTRO de outro `Closure`, e não é estilo: o
                  * `getValidationRules()` do Filament faz `$rule = $this->evaluate($rule)`
-                 * (vendor/filament/forms/src/Components/Concerns/CanBeValidated.php:872),
+                 * (vendor/filament/forms/src/Components/Concerns/CanBeValidated.php:899),
                  * então uma regra passada crua é AVALIADA com injeção de utilitários em vez
                  * de entregue ao validador — e a tela morre com "an attempt was made to
                  * evaluate a closure ... but [$atributo] was unresolvable". O wrapper faz o
@@ -167,7 +167,7 @@ class ProjetoResource extends Resource
                  * O `Closure` é validado por ARQUIVO, não pelo array: o
                  * `isArrayValidationRule()` do Filament só classifica como regra de array
                  * as STRINGS de uma lista fechada
-                 * (vendor/filament/forms/src/Components/BaseFileUpload.php:101-114,776-785),
+                 * (vendor/filament/forms/src/Components/BaseFileUpload.php:103-116,776-785),
                  * e o resto vai para o validador aninhado `["{$name}.*" => ['file', ...]]`
                  * (mesma classe, :752-763). Por isso o campo é `->multiple()` e a regra
                  * ainda vê um `TemporaryUploadedFile` por vez.

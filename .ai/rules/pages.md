@@ -15,7 +15,7 @@ Campo de segredo em formulário precisa de DOIS pontos, e nenhum deles é visual
 1. zerar a chave em `mutateFormDataBeforeFill()` — o segredo não entra em `$data`, logo não entra no snapshot;
 2. `->dehydrated(fn (?string $e): bool => filled($e))` — a chave só chega ao save quando o campo foi preenchido.
 
-O valor guardado sobrevive porque `$settings->fill($data)` aplica só as chaves presentes (`vendor/filament/spatie-laravel-settings-plugin/src/Pages/SettingsPage.php:83`). Ponha um `->placeholder()` dizendo "em branco mantém", senão a pessoa acha que apagou.
+O valor guardado sobrevive porque `$settings->fill($data)` aplica só as chaves presentes (`vendor/filament/spatie-laravel-settings-plugin/src/Pages/SettingsPage.php:87`). Ponha um `->placeholder()` dizendo "em branco mantém", senão a pessoa acha que apagou.
 
 `->revealable()` pode ficar: o que ele revela agora é o que a PESSOA acabou de digitar, que é conferência de digitação, não exposição do que estava gravado.
 

@@ -162,7 +162,7 @@ it('[CT-02] a assinatura sai uma vez só, em toda superfície', function (string
  *
  * `/admin/login` é visitado como VISITANTE (depois de `Filament::auth()->logout()`): o Filament
  * redireciona (302) quem já está autenticado para fora da tela de login
- * (`vendor/filament/filament/src/Auth/Pages/Login.php:58-62`), então checar como admin mediria um
+ * (`vendor/filament/filament/src/Auth/Pages/Login.php:63-67`), então checar como admin mediria um
  * redirect, não a assinatura.
  */
 it('[CT-03] a assinatura reflete o nome gravado pela tela de configurações', function (): void {

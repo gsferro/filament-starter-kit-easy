@@ -820,8 +820,8 @@ class KitServiceProvider extends ServiceProvider
      * social e o rodape.
      *
      * `FilamentView::registerRenderHook()` e nao `$panel->renderHook()`: sem `$scopes` o hook
-     * cai no escopo vazio (`vendor/filament/support/src/View/ViewManager.php:32-34`), e o
-     * `renderHook()` renderiza o escopo vazio em QUALQUER escopo pedido (`:93-96`). Uma
+     * cai no escopo vazio (`vendor/filament/support/src/View/ViewManager.php:53`), e o
+     * `renderHook()` renderiza o escopo vazio em QUALQUER escopo pedido (`:106-107`). Uma
      * registracao cobre os tres paineis. Pelo painel seriam tres blocos identicos em tres
      * providers — e o defeito historico do kit nessa area e exatamente configurar um painel e
      * esquecer os outros dois, como diz o docblock de

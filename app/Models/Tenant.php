@@ -153,7 +153,7 @@ class Tenant extends Model implements Auditable, HasCurrentTenantLabel, HasName
      *
      * `Panel::getUrl($this)` e NÃO concatenação: o endereço é derivado do `path` do painel, do
      * `APP_URL` corrente e do `slugAttribute` declarado no `AppPanelProvider`
-     * (`vendor/filament/filament/src/Panel/Concerns/HasRoutes.php:getUrl:170`). Escrever o
+     * (`vendor/filament/filament/src/Panel/Concerns/HasRoutes.php:getUrl:187`). Escrever o
      * caminho à mão quebraria em silêncio em três situações que o kit já permite: o `path` do
      * painel mudar, a instalação rodar sob subdiretório, e a chave de rota do tenant deixar de
      * ser o slug. Ver ADR-01 de `wikis/specs/feat/link-painel-do-tenant/link-painel-do-tenant/`.
@@ -165,7 +165,7 @@ class Tenant extends Model implements Auditable, HasCurrentTenantLabel, HasName
      * `null` com a multi-tenancy DESLIGADA, e a guarda é o achado que ela registra: `getUrl()`
      * NÃO falha nesse caso. Sem `->tenant()` o painel não tem `slugAttribute`, e o gerador cai no
      * último ramo de `HasRoutes::getUrl()` — `url($path.'/'.$tenant->getRouteKey())`
-     * (`vendor/filament/filament/src/Panel/Concerns/HasRoutes.php:194`) —, que é **concatenação
+     * (`vendor/filament/filament/src/Panel/Concerns/HasRoutes.php:211`) —, que é **concatenação
      * de string sem consultar `Route::has()`**. Ou seja: exatamente o que a ADR-01 recusou fazer
      * à mão, o vendor faz como último recurso. O resultado é `http://host/app/{uuid}`: uma URL
      * bem-formada que responde **404**.

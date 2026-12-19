@@ -207,7 +207,7 @@ class PapeisSeeder extends Seeder
      * correção pelo motivo errado: com a tenancy ligada a tela não chega a renderizar.
      * O global scope de tenancy chama `getTenantOwnershipRelationship()`, que lança
      * `LogicException` em
-     * `vendor/filament/filament/src/Resources/Resource/Concerns/BelongsToTenant.php:98` —
+     * `vendor/filament/filament/src/Resources/Resource/Concerns/BelongsToTenant.php:99` —
      * o model `Exception` do vendor não tem relação `tenant`. Logo era 500, não vazamento de
      * stack trace. Mas a permission existir já é defeito: é `DeleteAny` num papel de
      * cliente, e a rota responde no painel dele.

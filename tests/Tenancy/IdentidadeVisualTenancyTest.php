@@ -134,7 +134,7 @@ it('guarda o tenant corrente na sessao', function (): void {
  * CT-08 — a cor só entra no formato que a coluna e o Filament esperam.
  *
  * `ColorPicker::hex()` NÃO valida: ele troca o formato do picker e nada mais
- * (`vendor/filament/forms/src/Components/ColorPicker.php:31-36`). E `Color::generatePalette()`
+ * (`vendor/filament/forms/src/Components/ColorPicker.php:39-44`). E `Color::generatePalette()`
  * não estoura com lixo — o `sscanf` falha, o chroma cai abaixo de 0.03 e a paleta sai
  * ACROMÁTICA. O painel do cliente ficaria cinza, sem erro em lugar nenhum.
  *

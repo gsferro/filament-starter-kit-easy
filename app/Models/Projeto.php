@@ -41,7 +41,7 @@ class Projeto extends Model implements Auditable, HasMedia
 
     /**
      * Sem esta trait a Lixeira lista VAZIO: a tela lê `recycle_bin_items`, e quem grava a linha
-     * ali é o evento `deleted` dela (`vendor/promethys/revive/src/Concerns/Recyclable.php:29-45`).
+     * ali é o evento `deleted` dela (`vendor/promethys/revive/src/Concerns/Recyclable.php:19-35`).
      * Este model ficou só com `SoftDeletes` da 0.17.0 até a feature de status do usuário, e a
      * Lixeira nunca mostrou um projeto. Guarda: `tests/Kit/LixeiraTest.php`.
      */

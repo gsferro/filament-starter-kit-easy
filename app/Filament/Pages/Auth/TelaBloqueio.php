@@ -281,7 +281,7 @@ class TelaBloqueio extends LockerScreen
      * Mesmas duas guardas do pacote — sessão não autenticada vai ao login, sessão não travada
      * volta ao painel —, mas saindo por exception em vez de `redirect()` solto.
      *
-     * O `mount()` do pacote chama `redirect()` **sem `return`**
+     * Até o 3.5 o `mount()` do pacote chamava `redirect()` **sem `return`**
      * (`vendor/marjose123/filament-lockscreen/src/Http/Livewire/LockerScreen.php`). Num
      * processo onde o Livewire já instalou o Redirector dele, esse objeto chega onde o Laravel
      * espera um código HTTP e o request morre em 500 — `ErrorException: Object of class
@@ -290,14 +290,15 @@ class TelaBloqueio extends LockerScreen
      * hipótese remota.
      *
      * A segunda guarda lê o VALOR da marca, não a existência da chave: o pacote destrava
-     * gravando `false` (`vendor/marjose123/filament-lockscreen/src/Http/Livewire/LockerScreen.php:lockscreen:121`),
+     * gravando `false` (`vendor/marjose123/filament-lockscreen/src/Support/LockState.php:lockscreen:73`),
      * então depois do primeiro desbloqueio a chave existe para sempre e `has()` nunca mais
      * mandaria a sessão destravada de volta ao painel.
      *
      * Por último, o destino do desbloqueio quando nenhuma página foi guardada (a tela aberta
-     * direto): a raiz do painel. Sem isto o `redirect()->intended()` do pacote cai no default
+     * direto): a raiz do painel. Até o 3.5 o `redirect()->intended()` do pacote caía no default
      * `/` do Laravel — a página pública de boas-vindas, que é a "tela raiz" de que a wiki
-     * `desbloqueio-volta-a-pagina` nasceu. A página que a trava interceptou é guardada por
+     * `desbloqueio-volta-a-pagina` nasceu; o 3.6 já usa a raiz do painel, e a daqui continua
+     * por ser a que a volta do provedor social lê na sessão. A página que a trava interceptou é guardada por
      * `App\Http\Middleware\BloquearSessaoComRetorno` e, presente, não é tocada aqui.
      */
     public function mount(): void

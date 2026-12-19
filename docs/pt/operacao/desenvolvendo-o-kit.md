@@ -137,10 +137,10 @@ Peça nova do kit entra no modelo com as F-nn que entrega — a rule `.ai/rules/
 `composer dev` sobe **servidor + fila + vite + reverb** juntos, num só terminal
 (`composer.json:"dev":123`, que roda `php artisan dev`); quem registra cada processo é o
 próprio Laravel, em `DevCommands::registerDefaults()`
-(`vendor/laravel/framework/src/Illuminate/Foundation/DevCommands.php:registerDefaults:106`).
+(`vendor/laravel/framework/src/Illuminate/Foundation/DevCommands.php:registerDefaults:110`).
 O `serve` sobe o servidor de desenvolvimento (`:serve:112`).
 O `queue:listen --tries=1 --timeout=0` roda sem `--queue`, e por isso só escuta a fila `default`
-(`:queue:listen:113`, `vendor/laravel/framework/src/Illuminate/Queue/Console/ListenCommand.php:getQueue:83`,
+(`:queue:listen:113`, `vendor/laravel/framework/src/Illuminate/Queue/Console/ListenCommand.php:getQueue:85`,
 `config/queue.php:'queue':42`).
 O `vite` entra quando há `package.json` (`:node('dev', 'vite'):119`).
 Só fora do Windows entra também o `pail` (`:pcntl_fork:115`).

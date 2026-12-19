@@ -109,7 +109,7 @@ class ConfiguracoesDoKit extends SettingsPage
      * Uma permissão para abrir e para salvar.
      *
      * Método de **instância**, não estático: é assim que o vendor declara
-     * (`vendor/filament/spatie-laravel-settings-plugin/src/Pages/SettingsPage.php:248`),
+     * (`vendor/filament/spatie-laravel-settings-plugin/src/Pages/SettingsPage.php:266`),
      * e o exemplo do README dele induz ao erro por mostrar `canAccess()` estático
      * logo acima. Declarar `static` aqui não sobrescreveria nada.
      */
@@ -198,7 +198,7 @@ class ConfiguracoesDoKit extends SettingsPage
      *
      * Zerar aqui NÃO apaga a senha: o segundo ponto (`->dehydrated()`) mantém a chave fora do
      * save quando o campo fica em branco, e o `$settings->fill()` do plugin só aplica as chaves
-     * presentes (`vendor/filament/spatie-laravel-settings-plugin/src/Pages/SettingsPage.php:83`).
+     * presentes (`vendor/filament/spatie-laravel-settings-plugin/src/Pages/SettingsPage.php:87`).
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
@@ -265,7 +265,7 @@ class ConfiguracoesDoKit extends SettingsPage
      * As opções do campo, mais o valor que JÁ está configurado, quando ele não está na lista.
      *
      * `Select` acrescenta um `Rule::in()` das próprias opções sozinho
-     * (`vendor/filament/forms/src/Components/Select.php:1742-1748`). Isso torna a tela
+     * (`vendor/filament/forms/src/Components/Select.php:1848-1854`). Isso torna a tela
      * **impossível de salvar** — nem o nome da aplicação grava — sempre que o valor vindo do
      * `.env` é legítimo mas está fora da lista curta que a tela oferece. E isso não é hipótese:
      * `config/mail.php` tem 9 transportes e a tela oferece 3; `Color` tem 26 cores e a lista
@@ -571,7 +571,7 @@ class ConfiguracoesDoKit extends SettingsPage
                          *
                          * `->password()` e `->revealable()` mexem no `type` do input, ou seja, na TELA.
                          * O valor continua em `$this->data`, que e propriedade publica da Page
-                         * (`vendor/filament/spatie-laravel-settings-plugin/src/Pages/SettingsPage.php:33`),
+                         * (`vendor/filament/spatie-laravel-settings-plugin/src/Pages/SettingsPage.php:35`),
                          * e o Livewire serializa `$data` inteiro no `wire:snapshot` do HTML. Resultado
                          * medido pelo quality gate: `GET /admin/configuracoes-da-aplicacao` devolvia a senha em
                          * claro no corpo da resposta, com 200 e sem clique em "revelar".
@@ -582,7 +582,7 @@ class ConfiguracoesDoKit extends SettingsPage
                          *    preenchido — o segredo nao entra em `$data`, logo nao entra no snapshot;
                          * **O parametro da closure PRECISA se chamar `$state`.** O Filament resolve
                          * dependencia de closure por NOME
-                         * (`vendor/filament/schemas/src/Components/Component.php:87-98`), e nome
+                         * (`vendor/filament/schemas/src/Components/Component.php:114-125`), e nome
                          * desconhecido com tipo escalar nao resolve para nada
                          * (`vendor/filament/support/src/Concerns/EvaluatesClosures.php:143-160`). Com
                          * `$estado`, a closure recebia `null`, `filled(null)` era sempre `false` e a
@@ -1208,9 +1208,9 @@ class ConfiguracoesDoKit extends SettingsPage
                  * consulta extra ao banco.
                  *
                  * Sem `mutateFormDataBeforeSave()`: o select oculto não é desidratado
-                 * (`vendor/filament/schemas/src/Components/Concerns/HasState.php:55`,
+                 * (`vendor/filament/schemas/src/Components/Concerns/HasState.php:60`,
                  * `$isDehydratedWhenHidden = false`) e o `fill()` do plugin aplica só as chaves
-                 * presentes (`vendor/filament/spatie-laravel-settings-plugin/src/Pages/SettingsPage.php:83`),
+                 * presentes (`vendor/filament/spatie-laravel-settings-plugin/src/Pages/SettingsPage.php:87`),
                  * então a lista gravada fica — o interruptor desligado já a torna inerte, e religar
                  * devolve a escolha anterior. Nada é apagado (D4).
                  */
@@ -1324,7 +1324,7 @@ class ConfiguracoesDoKit extends SettingsPage
      *
      * São coisas diferentes com o mesmo nome. O `->image()` do Filament é
      * açúcar para `acceptedFileTypes(['image/*'])`
-     * (vendor/filament/forms/src/Components/FileUpload.php:130-134): ele vira o
+     * (vendor/filament/forms/src/Components/FileUpload.php:131-135): ele vira o
      * `accept` do seletor de arquivo do sistema e a regra `mimetypes:image/*` —
      * e `image/svg+xml` CASA com esse curinga
      * (.../Validation/Concerns/ValidatesAttributes.php:1781-1783). Era por isso
@@ -1342,7 +1342,7 @@ class ConfiguracoesDoKit extends SettingsPage
      * ## O teto vem de `TetoDeUpload`, em KILOBYTES
      *
      * `->maxSize()` monta a regra `max:{$size}` do Laravel
-     * (vendor/filament/forms/src/Components/BaseFileUpload.php:413-421), e essa
+     * (vendor/filament/forms/src/Components/BaseFileUpload.php:445-453), e essa
      * regra divide o tamanho do arquivo por 1024
      * (.../Validation/Concerns/ValidatesAttributes.php:2822). Quem sabe disso é
      * `App\Support\TetoDeUpload`, a dona da conversão — aqui e nos outros dois

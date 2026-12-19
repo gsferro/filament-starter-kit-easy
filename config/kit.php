@@ -207,7 +207,7 @@ return [
     | A env é em MEGABYTES porque é o que uma pessoa escreve. A chave é em
     | KILOBYTES porque é o que os consumidores recebem: o `->maxSize()` do
     | Filament monta a regra `max:{$size}` do Laravel
-    | (vendor/filament/forms/src/Components/BaseFileUpload.php:413-421), e essa
+    | (vendor/filament/forms/src/Components/BaseFileUpload.php:445-453), e essa
     | regra divide o tamanho do arquivo por 1024
     | (.../Illuminate/Validation/Concerns/ValidatesAttributes.php:2822). O
     | `max:12288` do upload temporário do Livewire também é KB.
@@ -823,7 +823,7 @@ return [
     | Por que filter_var e nao um cast de bool - MEDIDO, e mais estreito do que
     | parece. O Env::getOption() do Laravel ja converte "true"/"false"/"(false)"/
     | "null"/"empty" em valor PHP de verdade
-    | (vendor/laravel/framework/src/Illuminate/Support/Env.php:252-262), entao
+    | (vendor/laravel/framework/src/Illuminate/Support/Env.php:246-263), entao
     | KIT_SOCIALITE_GOOGLE=false ja chega aqui como boolean false e um cast de
     | bool acertaria. Os tres irmaos deste arquivo - tenancy.enabled, demo e hub -
     | usam cast de bool e NAO estam errados: para todo valor documentado no

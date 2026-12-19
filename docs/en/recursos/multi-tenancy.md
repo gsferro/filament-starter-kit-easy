@@ -158,7 +158,7 @@ or `--force` (`app/Console/Commands/KitTenancy.php:confirmarDestruicao:143`), `K
 With the mode on, every request to `/app/{tenant}` goes through two Filament middleware before
 reaching the screen: `IdentifyTenant` resolves the tenant from the route and already decides the
 404 by calling `canAccessTenant()`
-(`vendor/filament/filament/src/Http/Middleware/IdentifyTenant.php:canAccessTenant:40`,
+(`vendor/filament/filament/src/Http/Middleware/IdentifyTenant.php:canAccessTenant:45`,
 `app/Models/User.php:canAccessTenant:846`); only after that does `DefinirTenantDePermissoes` — the
 kit's `tenantMiddleware` — fix the per-tenant role context
 (`app/Providers/Filament/AppPanelProvider.php:tenantMiddleware:650`,

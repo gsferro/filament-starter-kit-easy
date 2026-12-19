@@ -699,12 +699,12 @@ final class DockDeAtalhos
      *
      * Nesse caso não há o que conferir nem o que trocar. O Filament registra `Authenticate`,
      * `IdentifyTenant` e `SetUpPanel` como middleware PERSISTENTE do Livewire
-     * (`vendor/filament/filament/src/FilamentServiceProvider.php:addPersistentMiddleware:128`),
+     * (`vendor/filament/filament/src/FilamentServiceProvider.php:addPersistentMiddleware:163`),
      * então eles rodam na página e em todo update do componente do dock: `Authenticate` já
-     * respondeu 403 a quem não abre o painel (`vendor/filament/filament/src/Http/Middleware/Authenticate.php:canAccessPanel:37`),
+     * respondeu 403 a quem não abre o painel (`vendor/filament/filament/src/Http/Middleware/Authenticate.php:canAccessPanel:41`),
      * `IdentifyTenant` já respondeu 404 a quem não acessa a organização da rota e a fixou
-     * (`vendor/filament/filament/src/Http/Middleware/IdentifyTenant.php:canAccessTenant:40`,
-     * `vendor/filament/filament/src/Http/Middleware/IdentifyTenant.php:setTenant:44`), e o `DefinirTenantDePermissoes` do `/app` (middleware de tenant
+     * (`vendor/filament/filament/src/Http/Middleware/IdentifyTenant.php:canAccessTenant:45`,
+     * `vendor/filament/filament/src/Http/Middleware/IdentifyTenant.php:setTenant:49`), e o `DefinirTenantDePermissoes` do `/app` (middleware de tenant
      * persistente, `App\Providers\Filament\AppPanelProvider`) já fixou o `team_id` dela — fora do
      * `/app` vale o contexto global do boot (`KitServiceProvider::configureTenancy()`).
      * Reconferir chamaria `canAccessTenant()` (uma consulta por favorito) e trocar o contexto

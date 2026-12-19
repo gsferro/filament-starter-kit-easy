@@ -508,7 +508,7 @@ class RegistroPorConvite extends Register
          * em disco.
          *
          * `rateLimit()` vem da trait `WithRateLimiting`, que já está na classe pai
-         * (`vendor/filament/filament/src/Auth/Pages/Register.php:45`) e é o mesmo mecanismo que
+         * (`vendor/filament/filament/src/Auth/Pages/Register.php:48`) e é o mesmo mecanismo que
          * o Filament usa no envio do formulário (`:73`). A chave é
          * `componente|método|IP`, então o limite é por IP.
          *

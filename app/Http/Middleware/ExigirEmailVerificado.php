@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
  * O middleware de e-mail verificado é fixado no array da rota no momento do registro:
  *
  *     ...(static::isEmailVerificationRequired($panel) ? [static::getEmailVerifiedMiddleware($panel)] : []),
- *     — vendor/filament/filament/src/Pages/Concerns/HasRoutes.php:91
+ *     — vendor/filament/filament/src/Pages/Concerns/HasRoutes.php:99
  *
  * O `?:` é avaliado UMA vez, no boot, e o resultado fica gravado. Por isso
  * `registro_verificar_email` não podia virar Settings: o valor do banco chega depois (o painel é

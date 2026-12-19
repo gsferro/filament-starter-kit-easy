@@ -115,7 +115,7 @@ it('nao usa em tests/ nenhum helper que o Filament marca como @deprecated', func
  *
  * `BulkAction` pergunta só o verbo `*Any` da policy (`deleteAny`, `forceDeleteAny`, …) e **nunca**
  * consulta a policy de cada registro selecionado sem `authorizeIndividualRecords()`
- * (`vendor/filament/actions/src/Concerns/CanBeAuthorized.php:252-266`, onde a string vira
+ * (`vendor/filament/actions/src/Concerns/CanBeAuthorized.php:262-276`, onde a string vira
  * `Gate::inspect($ability, $record)`).
  *
  * Medido: com `RolePolicy::delete()` negando o papel `master_global` para quem não é

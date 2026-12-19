@@ -610,7 +610,7 @@ final class ConfiguracoesDoKit extends Settings
              * **`verificar_email` ESTA aqui desde a v0.19.8, e entrar custou uma inversao.**
              * Ela nao podia estar: o `AppPanelProvider` a lia no BOOT, e o middleware de
              * e-mail verificado e fixado no array da rota no momento do registro
-             * (`vendor/filament/filament/src/Pages/Concerns/HasRoutes.php:91`), nao por
+             * (`vendor/filament/filament/src/Pages/Concerns/HasRoutes.php:99`), nao por
              * request — nem Closure em `isRequired` resolveria, porque quem avalia e o
              * REGISTRO da rota. O campo na tela era um toggle que gravava e nao fazia nada.
              *

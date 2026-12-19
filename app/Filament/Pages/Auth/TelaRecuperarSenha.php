@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
  * O "Esqueceu a senha?" dos três painéis, com o desafio anti-robô quando ele está ligado.
  *
  * Existe por uma linha: o campo. O `form()` do Filament tem só o e-mail
- * (`vendor/filament/filament/src/Auth/Pages/PasswordReset/RequestPasswordReset.php:141-147`), e o
+ * (`vendor/filament/filament/src/Auth/Pages/PasswordReset/RequestPasswordReset.php:179-185`), e o
  * `request()` valida por `$this->form->getState()` antes de `Password::broker()->sendResetLink()`
  * (`:56-71`) — então a regra do campo roda antes de qualquer e-mail sair. É a tela que mais paga
  * o desafio: cada envio bem-sucedido dela manda um e-mail.

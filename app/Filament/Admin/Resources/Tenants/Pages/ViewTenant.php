@@ -18,7 +18,7 @@ use MortalKiller\FilamentPageHeader\Concerns\HasPageHeader;
  *    são as informações que alguém confere sem querer alterar.
  * 2. **É o que faz o `ViewAction` da tabela navegar em vez de abrir modal.**
  *    `Resources\Pages\Page::getDefaultActionUrl()` só devolve URL para o `ViewAction` quando
- *    `hasPage('view')` é verdadeiro (`vendor/filament/filament/src/Resources/Pages/Page.php:382-389`);
+ *    `hasPage('view')` é verdadeiro (`vendor/filament/filament/src/Resources/Pages/Page.php:411-419`);
  *    sem esta classe, a action cairia em modal — exatamente o que a wiki
  *    `identidade-visual-da-organizacao` foi pedida para evitar.
  *

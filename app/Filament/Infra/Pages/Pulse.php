@@ -27,7 +27,7 @@ use UnitEnum;
  * A rota nativa `/pulse`, do pacote, é protegida pelo gate `viewPulse` (KitServiceProvider).
  * **Esta Page é outra rota** — `/infra/pulse` — e até a 0.18.9 ela não consultava nada: o
  * `canAccess()` default do Filament é `return true`
- * (`vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php:17-24`), então quem abria o
+ * (`vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php:22-29`), então quem abria o
  * `/infra` via servidores, filas, cache, slow queries e exceções. A permissão `View:Pulse` existia
  * no banco, aparecia como checkbox em `/admin/shield/roles` e não decidia nada.
  *

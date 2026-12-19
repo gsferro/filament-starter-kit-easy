@@ -11,9 +11,9 @@ use Jeffgreco13\FilamentBreezy\Pages\TwoFactorPage;
  * O desafio de 2FA — a tela onde se digita o código — com o MESMO layout do login.
  *
  * O Breezy entrega a tela como `SimplePage` do Filament
- * (`vendor/jeffgreco13/filament-breezy/src/Pages/TwoFactorPage.php:23`), e `SimplePage` fixa
+ * (`vendor/jeffgreco13/filament-breezy/src/Pages/TwoFactorPage.php:27`), e `SimplePage` fixa
  * `$layout` em `filament-panels::components.layout.simple`
- * (`vendor/filament/filament/src/Pages/SimplePage.php:12`). Resultado: quem acabava de entrar
+ * (`vendor/filament/filament/src/Pages/SimplePage.php:16`). Resultado: quem acabava de entrar
  * pelo login split caía numa segunda etapa sem mídia, sem marca e sem alternador de tema.
  *
  * A view do Breezy é `<x-filament-panels::page.simple>` — o MESMO componente que a página de

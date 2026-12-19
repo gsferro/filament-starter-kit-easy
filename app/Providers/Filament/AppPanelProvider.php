@@ -183,7 +183,7 @@ class AppPanelProvider extends PanelProvider
                  * `FilamentColor::register()` com Closure, e NÃO `$panel->colors()`. Os dois
                  * aceitam Closure na assinatura, o que os faz parecer equivalentes — não são:
                  * `Panel::boot()` faz `FilamentColor::register($this->getColors())`
-                 * (vendor/filament/filament/src/Panel.php:95) e o `getColors()` do painel avalia
+                 * (vendor/filament/filament/src/Panel.php:93) e o `getColors()` do painel avalia
                  * a Closure ali mesmo (Panel/Concerns/HasColors.php:31). Como o `Panel::boot()` é
                  * disparado pelo middleware `panel:{id}`/`SetUpPanel`, que é o PRIMEIRO da pilha
                  * (HasMiddleware.php:97-103), o `IdentifyTenant` ainda não rodou e
@@ -547,7 +547,7 @@ class AppPanelProvider extends PanelProvider
              * `App\Models\User implements MustVerifyEmail` é pré-requisito e já está feito. Sem
              * ele a tela responde 500 — `EmailVerificationPrompt::getVerifiable()` declara
              * retorno `MustVerifyEmail`
-             * (vendor/filament/filament/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php:36-43)
+             * (vendor/filament/filament/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php:49-56)
              * e é chamada no `mount()` (:31). E o contrato é GLOBAL: o que mantém /admin e /infra
              * fora disso é aqueles painéis não pedirem verificação — o default do Filament é
              * `isEmailVerificationRequired = false` (HasAuth.php:56) —, não o model.

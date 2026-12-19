@@ -231,7 +231,7 @@ it('destrava a sessão bloqueada na volta do provedor', function (): void {
  *
  * `TelaBloqueio::mount()` sai por `HttpResponseException`, e não por `redirect()` solto —
  * `Illuminate\Routing\Route::run()` a captura e devolve `$e->getResponse()` direto
- * (`vendor/laravel/framework/src/Illuminate/Routing/Route.php:220-221`), ANTES de o harness de
+ * (`vendor/laravel/framework/src/Illuminate/Routing/Route.php:227-228`), ANTES de o harness de
  * teste do Livewire (que monta o componente atrás de uma rota real, ver
  * `vendor/livewire/livewire/src/Features/SupportTesting/InitialRender.php:29-34`) sequer montar o
  * `ComponentState` — por isso o resultado chega como uma resposta HTTP normal, sem precisar de

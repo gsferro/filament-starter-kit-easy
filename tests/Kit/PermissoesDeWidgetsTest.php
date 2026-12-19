@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * Os 23 widgets dos painéis `/admin` e `/infra` já tinham permissão gerada, entregue aos papéis e
  * visível como checkbox — e nenhuma delas era consultada:
- * `vendor/filament/widgets/src/Widget.php:34-37` é `canView(): bool { return true; }`.
+ * `vendor/filament/widgets/src/Widget.php:36-39` é `canView(): bool { return true; }`.
  *
  * O que 18 deles tinham em `canView()` **não era autorização**: era
  * `rescue(fn () => Schema::hasTable(...), false)`, ou seja "a tabela desta fonte existe?", que é

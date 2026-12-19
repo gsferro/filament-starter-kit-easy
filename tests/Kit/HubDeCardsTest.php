@@ -40,7 +40,7 @@ beforeEach(function (): void {
  *
  * A terceira asserção cobre a barra lateral sem gastar um cenário: `canAccess()` falso também faz
  * `Page::registerNavigationItems()` retornar cedo
- * (`vendor/filament/filament/src/Pages/Page.php:133-135`).
+ * (`vendor/filament/filament/src/Pages/Page.php:137-139`).
  *
  * A linha do painel /app vive em `tests/Tenancy/HubDoNegocioTest.php`: aquele painel só tem
  * persona com contexto de organização.

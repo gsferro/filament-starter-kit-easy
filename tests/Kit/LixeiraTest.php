@@ -20,7 +20,7 @@ use Promethys\Revive\Tables\RecycleBin as RecycleBinTable;
  * Exclusão lógica de usuário e a Lixeira — `wikis/specs/feat/status-e-exclusao-logica-de-usuario/`.
  *
  * O achado que deu origem ao CT-29: a Lixeira (`promethys/revive`) lista `recycle_bin_items`
- * (`vendor/promethys/revive/src/Tables/RecycleBin.php:120-124`), e quem grava a linha ali é o
+ * (`vendor/promethys/revive/src/Tables/RecycleBin.php:139-143`), e quem grava a linha ali é o
  * evento `deleted` da trait `Recyclable` (`.../Concerns/Recyclable.php:29-45`). `Projeto` tinha
  * `SoftDeletes` e não tinha a trait — a tela listou vazio da 0.17.0 até esta feature. A rule de
  * `.ai/rules/models.md` dizia metade ("entra em `models()`"); a outra metade agora é este caso.

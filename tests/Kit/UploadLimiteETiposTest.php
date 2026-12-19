@@ -245,7 +245,7 @@ it('[CT-06] nao deixa entrar o arquivo muito acima do teto', function (): void {
  * **A asserção é sobre a MENSAGEM, e não sobre o nome da regra**, e isso é um
  * fato do Filament, não preferência: as regras de arquivo rodam num validador
  * ANINHADO e a falha volta como `$fail($validator->errors()->first())`
- * (`vendor/filament/forms/src/Components/BaseFileUpload.php:752-772`), o que
+ * (`vendor/filament/forms/src/Components/BaseFileUpload.php:796-815`), o que
  * descarta o nome da regra no caminho. `assertHasFormErrors(['logo' => 'image'])`
  * reprova mesmo com a recusa funcionando — e reprovaria por um motivo que não é o
  * do caso.

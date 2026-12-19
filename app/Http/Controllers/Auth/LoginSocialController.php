@@ -376,7 +376,7 @@ final class LoginSocialController extends Controller
          * A volta do provedor também DESTRAVA o bloqueio de sessão: `TelaBloqueio` oferece os
          * mesmos botões do login, para quem não tem senha local. Espelha o que o desbloqueio
          * por senha faz (`LockerScreen::sessionRegenerate()`,
-         * vendor/marjose123/filament-lockscreen/src/Http/Livewire/LockerScreen.php:118-123);
+         * vendor/marjose123/filament-lockscreen/src/Http/Livewire/LockerScreen.php:130-134);
          * o `Auth::login()` acima já migrou o id da sessão.
          */
         session()->put('lockscreen', false);

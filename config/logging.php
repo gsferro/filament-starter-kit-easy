@@ -100,7 +100,7 @@ return [
         |
         | 2. `LOG_KIT_DRIVER=null` **não** funciona, e falha em SILÊNCIO. Não existe
         |    `createNullDriver` no `LogManager` (os drivers estão em
-        |    `vendor/laravel/framework/src/Illuminate/Log/LogManager.php:260-433`; `resolve()`
+        |    `vendor/laravel/framework/src/Illuminate/Log/LogManager.php:263-436`; `resolve()`
         |    estoura em `:240`), e o `env()` do Laravel converte a string "null" em `null` de
         |    verdade — então `resolve()` lança, o `get()` (`:213`) captura o Throwable e
         |    devolve o **emergency logger**, que grava em `storage/logs/laravel.log`. O log

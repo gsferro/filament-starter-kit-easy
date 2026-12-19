@@ -243,7 +243,7 @@ final class PluginDoDock
      * `vendor/filament/actions/src/Concerns/CanBeDisabled.php:isHidden:24`) e, oculta, devolve
      * `null` calado — o aviso da P-03 nunca sairia. Não abre barreira: a autorização
      * (`Usar:Dock`) continua conferida no `isHidden()` depois da visibilidade
-     * (`vendor/filament/actions/src/Concerns/CanBeHidden.php:isAuthorizedOrNotHiddenWhenUnauthorized:94`),
+     * (`vendor/filament/actions/src/Concerns/CanBeHidden.php:isAuthorizedOrNotHiddenWhenUnauthorized:97`),
      * e quem decide se grava é `DockDeAtalhos::adicionarPaginaAtual()`.
      */
     private static function adicionarPaginaAtual(): Action
@@ -404,7 +404,7 @@ final class PluginDoDock
      * (`vendor/hoceineel/filament-quick-action-dock/src/Livewire/QuickActionDock.php:cachedActions:89`):
      * sem isto, o dock re-renderizado na mesma requisição mostraria os favoritos antigos (CR-01).
      * `cacheDockActions()` é `protected`; `cacheAction()` é público
-     * (`vendor/filament/actions/src/Concerns/InteractsWithActions.php:cacheAction:572`) e sobrescreve
+     * (`vendor/filament/actions/src/Concerns/InteractsWithActions.php:cacheAction:904`) e sobrescreve
      * pelo nome. Um `atalho_{n}` que sobrar de uma lista maior fica no cache sem ser desenhado — o
      * render só percorre os nomes da lista nova —, e o próximo request nem o cacheia.
      */

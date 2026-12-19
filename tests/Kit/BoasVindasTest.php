@@ -287,7 +287,7 @@ it('herda a folha do filament, o css do kit e o script de tema', function (): vo
  * **É o caso discriminante de toda esta wiki.** Medido antes de escrever o plano:
  * `FilamentAsset::renderStyles()` sem painel corrente, com `KIT_COR_PRIMARIA=Violet` na env, emite
  * o tom 500 do ÂMBAR — a paleta do projeto só entra por `Panel::boot()`, que chama
- * `FilamentColor::register($this->getColors())` (`vendor/filament/filament/src/Panel.php:95`). Uma
+ * `FilamentColor::register($this->getColors())` (`vendor/filament/filament/src/Panel.php:93`). Uma
  * página que emitisse só `@filamentStyles` passaria em CT-14 e morreria aqui.
  *
  * A cor é `Violet` e não a de fábrica porque o `phpunit.xml` fixa `KIT_COR_PRIMARIA=''` — e com a

@@ -35,7 +35,7 @@ use SensitiveParameter;
  * **`exigirVerificacaoDeEmail()` ficou FORA do Settings por uma versão, e o motivo importa.** Ela
  * era lida no BOOT, pelo `AppPanelProvider`, e o painel é montado antes de `aplicarNaConfig()`
  * rodar. Pior: o middleware de e-mail verificado é fixado no array da rota no momento do registro
- * (`vendor/filament/filament/src/Pages/Concerns/HasRoutes.php:91`), não por request — então nem
+ * (`vendor/filament/filament/src/Pages/Concerns/HasRoutes.php:99`), não por request — então nem
  * uma Closure em `isRequired` resolveria, porque quem avalia é o REGISTRO da rota. O campo na tela
  * era um toggle que gravava e não fazia efeito até o próximo deploy, e o quality gate da v0.19.1
  * o reprovou com a tela já construída.
@@ -150,7 +150,7 @@ class RegistroAberto
      * Cria a conta pela porta aberta — com o papel único, a pendência e o vínculo.
      *
      * Roda dentro da transação que `Register::register()` já abriu
-     * (`vendor/filament/filament/src/Auth/Pages/Register.php:84-102`), do mesmo jeito que
+     * (`vendor/filament/filament/src/Auth/Pages/Register.php:96-116`), do mesmo jeito que
      * `Convite::aceitar()`: se qualquer passo falhar, não sobra usuário órfão.
      *
      * @param  array<string, mixed>  $dados  o estado do formulário, já validado e com a senha hasheada

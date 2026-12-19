@@ -28,7 +28,7 @@ use Symfony\Component\Finder\Finder;
  *
  * Todo caso que afirma sobre HTML renderizado roda sobre `regiaoDoCabecalho()`, que recorta
  * EXATAMENTE o `<header class="fph-header …">…</header>` que o pacote emite
- * (`vendor/mortalkiller/filament-page-header/resources/views/header.blade.php:21-32`).
+ * (`vendor/mortalkiller/filament-page-header/resources/views/header.blade.php:32-56`).
  *
  * Isso não é preciosismo: a rodada anterior desta base produziu um oráculo que rodava sobre a
  * cauda inteira da página, e QUALQUER texto o satisfazia — 46 casos verdes sobre nada. Predicado
@@ -126,7 +126,7 @@ it('[CT-02] nao renderiza o cabecalho do pacote em tela que nao optou', function
  * `src` começar por "http" (aqui o oráculo é o caminho `storage/…`).
  *
  * Metade positiva do ADR-02. `Header::getAvatarUrl()`
- * (`vendor/mortalkiller/filament-page-header/src/Components/Header.php:169-180`) só aceita
+ * (`vendor/mortalkiller/filament-page-header/src/Components/Header.php:180-191`) só aceita
  * `http`/`https`, e `User::getFilamentAvatarUrl():888` devolve `Storage::disk('public')->url()`
  * — medido, aceito.
  *
@@ -708,7 +708,7 @@ it('[EXTRA] esconde a acao de ver na lixeira, onde a ficha responderia 404', fun
  *
  * Achado 2 do `/code-review`. `ListRecords::getTableRecordUrlUsing()` itera `['view', 'edit']` e
  * para na primeira página que existir
- * (`vendor/filament/filament/src/Resources/Pages/ListRecords.php:162-164`). Registrar a rota
+ * (`vendor/filament/filament/src/Resources/Pages/ListRecords.php:186-188`). Registrar a rota
  * `view` portanto **mudou o destino do clique** nas duas listagens, de editar para ver.
  *
  * É o comportamento desejado — ver antes de editar é a ordem natural, e é o que `TenantResource`
@@ -1126,7 +1126,7 @@ it('[CT-14] esconde a acao de ficha de quem nao tem a permissao, e a devolve com
 /**
  * [CT-21] — o identificador do registro não aceita troca pelo navegador.
  *
- * `$record` é `#[Locked]` em `vendor/filament/filament/src/Resources/Pages/Concerns/InteractsWithRecord.php:16`,
+ * `$record` é `#[Locked]` em `vendor/filament/filament/src/Resources/Pages/Concerns/InteractsWithRecord.php:17`,
  * e o `02` registra isso como fronteira aplicada. Fronteira de framework herdada é a que ninguém
  * testa — e é a que some numa sobrescrita da `ViewUser` que redeclare a propriedade.
  *
@@ -1424,7 +1424,7 @@ it('[CT-38] mostra a origem da conta traduzida no metadata', function (string $o
  * **O `04` supõe que o kit roda em `America/Sao_Paulo`. Não roda**: `config('app.timezone')` é
  * `UTC` (medido). E mudar o config em tempo de execução **não** desloca a data: entrada de data do
  * Filament resolve o fuso por `FilamentTimezone::get()`, e não pelo config direto
- * (`vendor/filament/infolists/src/Components/Concerns/CanFormatState.php:472`). A primeira escrita
+ * (`vendor/filament/infolists/src/Components/Concerns/CanFormatState.php:478`). A primeira escrita
  * deste caso trocava o config e reprovava com `11/03/2026`, medindo a coisa errada.
  *
  * O invariante que sobrevive, e é o que importa, é: a data exibida segue o **fuso de exibição**, e

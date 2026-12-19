@@ -16,7 +16,7 @@ use LogicException;
  * Import do Filament COM fronteira de organização — a peça que o pacote não entrega.
  *
  * O `Importer` do Filament avisa no próprio código o que não faz
- * (`vendor/filament/actions/src/Imports/Importer.php:157-160`):
+ * (`vendor/filament/actions/src/Imports/Importer.php:159-162`):
  *
  *     // Security: This method runs without policy checks.
  *
